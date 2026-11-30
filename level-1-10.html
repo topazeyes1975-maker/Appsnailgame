@@ -13,22 +13,10 @@
             user-select: none;
             touch-action: none;
         }
-
-        #canvas-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 1;
-        }
-
+        #canvas-container { position: absolute; inset: 0; z-index: 1; }
         #ui-layer {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             z-index: 10;
             pointer-events: none;
             display: flex;
@@ -37,15 +25,7 @@
             padding: 15px;
             box-sizing: border-box;
         }
-
-        #top-hud {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            width: 100%;
-            gap: 10px;
-        }
-
+        #top-hud { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
         .hud-panel {
             background: rgba(15, 15, 30, 0.88);
             border: 1px solid rgba(0, 255, 200, 0.45);
@@ -53,21 +33,13 @@
             padding: 10px 14px;
             color: #e0f7fc;
             font-size: 13px;
-            backdrop-filter: blur(4px);
             pointer-events: auto;
             display: flex;
             flex-direction: column;
             gap: 5px;
             max-width: 245px;
         }
-
-        #title {
-            font-weight: bold;
-            font-size: 15px;
-            color: #00ffcc;
-            text-shadow: 0 0 8px rgba(0,255,204,0.6);
-        }
-
+        #title { font-weight: bold; font-size: 15px; color: #00ffcc; }
         #health-bar-container {
             width: 145px;
             height: 12px;
@@ -75,36 +47,11 @@
             border: 1px solid #00ffcc;
             border-radius: 6px;
             overflow: hidden;
-            margin-top: 2px;
         }
-
-        #health-bar-fill {
-            width: 100%;
-            height: 100%;
-            background: #00ffcc;
-            transition: width 0.2s ease, background-color 0.2s ease;
-        }
-
-        #status-msg {
-            color: #ffea00;
-            font-weight: bold;
-            display: none;
-        }
-
-        #distract-msg {
-            color: #00f2ff;
-            font-weight: bold;
-            font-size: 12px;
-            display: none;
-        }
-
-        #hit-feedback-msg {
-            color: #ff5ca8;
-            font-weight: bold;
-            font-size: 12px;
-            display: none;
-        }
-
+        #health-bar-fill { width: 100%; height: 100%; background: #00ffcc; transition: width 0.2s ease, background-color 0.2s ease; }
+        #status-msg { color: #ffea00; font-weight: bold; display: none; }
+        #distract-msg { color: #00f2ff; font-weight: bold; font-size: 12px; display: none; }
+        #hit-feedback-msg { color: #ff5ca8; font-weight: bold; font-size: 12px; display: none; }
         .hud-btn {
             background: rgba(0, 242, 255, 0.16);
             border: 1px solid #00f2ff;
@@ -114,9 +61,7 @@
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 2px;
         }
-
         #neural-inspector {
             display: none;
             margin-top: 4px;
@@ -128,7 +73,6 @@
             max-height: 150px;
             overflow-y: auto;
         }
-
         #gps-container {
             position: relative;
             width: 110px;
@@ -137,16 +81,10 @@
             border: 2px solid #00ffcc;
             border-radius: 50%;
             overflow: hidden;
-            box-shadow: 0 0 12px rgba(0, 255, 204, 0.4);
             pointer-events: auto;
             flex-shrink: 0;
         }
-
-        #gps-canvas {
-            width: 100%;
-            height: 100%;
-        }
-
+        #gps-canvas { width: 100%; height: 100%; }
         #gps-label {
             position: absolute;
             bottom: 4px;
@@ -156,15 +94,8 @@
             font-weight: bold;
             color: #00ffcc;
             letter-spacing: 1px;
-            text-shadow: 0 0 2px #000;
         }
-
-        .stat-value {
-            font-weight: bold;
-            color: #ff007f;
-        }
-
-        /* D-PAD CONTROLS */
+        .stat-value { font-weight: bold; color: #ff007f; }
         #dpad-zone {
             position: absolute;
             bottom: 35px;
@@ -177,7 +108,6 @@
             grid-template-rows: 1fr 1fr 1fr;
             gap: 7px;
         }
-
         .dbtn {
             background: rgba(0, 255, 204, 0.2);
             border: 3px solid #00ffcc;
@@ -188,34 +118,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            user-select: none;
             touch-action: manipulation;
-            box-shadow: 0 0 12px rgba(0, 255, 204, 0.3);
         }
-
-        .dbtn:active, .dbtn.active {
-            background: rgba(0, 255, 204, 0.7);
-            color: #050510;
-            box-shadow: 0 0 20px rgba(0, 255, 204, 0.9);
-        }
-
+        .dbtn:active, .dbtn.active { background: rgba(0, 255, 204, 0.7); color: #050510; }
         #btn-up { grid-column: 2; grid-row: 1; }
         #btn-left { grid-column: 1; grid-row: 2; }
         #btn-right { grid-column: 3; grid-row: 2; }
         #btn-down { grid-column: 2; grid-row: 3; }
-
-        /* PROMINENT HIT / SWING BUTTON */
-        #action-zone {
-            position: absolute;
-            bottom: 50px;
-            right: 24px;
-            pointer-events: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-        }
-
+        #action-zone { position: absolute; bottom: 50px; right: 24px; pointer-events: auto; }
         #btn-swing {
             width: 124px;
             height: 124px;
@@ -225,23 +135,14 @@
             color: #ffffff;
             font-size: 17px;
             font-weight: 800;
-            letter-spacing: 0.6px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 3px;
-            user-select: none;
             touch-action: manipulation;
-            box-shadow: 0 0 22px rgba(255, 0, 127, 0.65);
         }
-
-        #btn-swing:active, #btn-swing.active {
-            background: #ff007f;
-            transform: scale(0.93);
-            box-shadow: 0 0 32px rgba(255, 92, 168, 1);
-        }
-
+        #btn-swing:active, .dbtn.active { transform: scale(0.95); }
         #game-over-modal {
             position: absolute;
             top: 50%;
@@ -258,22 +159,11 @@
             gap: 15px;
             z-index: 100;
             pointer-events: auto;
-            box-shadow: 0 0 30px rgba(0, 255, 204, 0.45);
             min-width: 290px;
             max-width: 85vw;
         }
-
-        .star-rating {
-            font-size: 32px;
-            color: #444;
-            letter-spacing: 5px;
-        }
-
-        .star-gold {
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
-        }
-
+        .star-rating { font-size: 32px; color: #444; letter-spacing: 5px; }
+        .star-gold { color: #ffd700; }
         #btn-action {
             background: #ff007f;
             border: none;
@@ -297,13 +187,12 @@
                 <div id="title">STELLAPODS - LEVEL 1 / 10</div>
                 <div id="level-subtitle" style="font-size:11px; color:#8ef9ff;">Newbie Guards • Core Maze</div>
                 <div>Health:</div>
-                <div id="health-bar-container">
-                    <div id="health-bar-fill"></div>
-                </div>
+                <div id="health-bar-container"><div id="health-bar-fill"></div></div>
                 <div>Babies Rescued: <span id="rescued-count" class="stat-value">0 / 3</span></div>
+                <div>Route Learned: <span id="route-learned-pct" style="font-weight:bold; color:#00ffcc;">0%</span></div>
                 <div id="status-msg">FROZEN BY LIBERTY BELL!</div>
                 <div id="distract-msg">CLANG! GUARDS LURED!</div>
-                <div id="hit-feedback-msg">HIT! GUARD RESET TO LVL 1!</div>
+                <div id="hit-feedback-msg">1-HIT KO! GUARD RESET TO LVL 1!</div>
                 <button class="hud-btn" id="btn-toggle-brain" onclick="toggleBrainInspector()">NEURAL SCAN: OFF</button>
                 <div id="neural-inspector"></div>
             </div>
@@ -324,7 +213,7 @@
         <div id="action-zone">
             <div id="btn-swing">
                 <span>HIT / SWING</span>
-                <span style="font-size:10px; color:#ffd6eb;">ATK + LURE</span>
+                <span style="font-size:10px; color:#ffd6eb;">1-HIT KO + LURE</span>
             </div>
         </div>
     </div>
@@ -337,17 +226,14 @@
     </div>
 
     <script>
-        // =========================================================================
-        // CONFIGURATION: LEVELS 1–10 IN ONE FILE -> JUMPS TO LEVEL 11–20 ON LEVEL 10 WIN
-        // =========================================================================
         const MAX_SINGLE_FILE_LEVEL = 10;
         const NEXT_FILE_URL = 'level11_20.html';
+        const ROUTE_STORAGE_KEY = 'stellapods_route_heat_v1';
 
         const ASSETS = {
             wallTex: '1787589407750~2.jpg',
             floorTex: '1785671824766.png',
             playerModel: 'Meshy_AI_Astral Knight of the Cosmic Shell_1781887443_image-to-3d-texture-compressed.glb',
-            playerSwingModel: null,
             babyModel: 'Meshy_AI_Galactic Snail_1785475444_image-to-3d-texture-compressed.glb',
             guardModel: 'Meshy_AI_Nebula Vanguard_1785730919_image-to-3d-texture-compressed.glb',
             bellModel: 'Meshy_AI_Neon Liberty Bell_1785740945_image-to-3d-texture-compressed.glb',
@@ -358,15 +244,18 @@
         const CELL_SIZE = 2.8;
         const gridOffset = (MAZE_SIZE * CELL_SIZE) / 2 - CELL_SIZE / 2;
 
-        const SPEED = 8.0;
-        const GUARD_PATROL_SPEED = 2.4;
-        const GUARD_CHASE_SPEED = 4.6;
-        const GUARD_INVESTIGATE_SPEED = 3.9;
-        const ROT_SPEED = 2.5;
-        const GUARD_SIGHT_RANGE = 20;
-        const SWING_HIT_RANGE = 2.8;
-        const SWING_HEAR_RANGE = 12.0;
-        const SWING_COOLDOWN_MS = 550;
+        const SPEED = 8.4;
+        const GUARD_PATROL_SPEED = 3.1;
+        const GUARD_CHASE_SPEED = 5.4;
+        const GUARD_INVESTIGATE_SPEED = 4.5;
+        const ROT_SPEED = 2.6;
+        const GUARD_SIGHT_RANGE = 18.0;
+        const LASER_COOLDOWN_MS = 1150;
+        const LASER_SPEED = 15.5;
+        const SWING_HIT_RANGE = 3.4;
+        const SWING_HEAR_RANGE = 12.5;
+        const SWING_COOLDOWN_MS = 450;
+        const SPAWN_GRACE_SECONDS = 1.6;
 
         const BASE_MAZE = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -388,42 +277,27 @@
 
         const LEVEL_WALL_TOGGLES = {
             1: [],
-            2: [
-                { r: 3, c: 7, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 9, c: 7, val: 0 }
-            ],
-            3: [
-                { r: 3, c: 7, val: 0 }, { r: 5, c: 7, val: 1 }, { r: 9, c: 5, val: 0 }, { r: 11, c: 9, val: 1 }
-            ],
-            4: [
-                { r: 1, c: 9, val: 1 }, { r: 3, c: 3, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 11, c: 5, val: 0 }
-            ],
-            5: [
-                { r: 3, c: 11, val: 0 }, { r: 5, c: 3, val: 1 }, { r: 7, c: 9, val: 0 }, { r: 11, c: 7, val: 1 }
-            ],
-            6: [
-                { r: 1, c: 5, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 9, c: 3, val: 0 }, { r: 9, c: 11, val: 0 }
-            ],
-            7: [
-                { r: 5, c: 7, val: 1 }, { r: 7, c: 3, val: 0 }, { r: 7, c: 11, val: 0 }, { r: 11, c: 3, val: 0 }
-            ],
-            8: [
-                { r: 1, c: 7, val: 1 }, { r: 3, c: 5, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 11, c: 11, val: 0 }
-            ],
-            9: [
-                { r: 3, c: 3, val: 0 }, { r: 5, c: 9, val: 1 }, { r: 9, c: 7, val: 0 }, { r: 11, c: 5, val: 0 }
-            ],
-            10: [
-                { r: 1, c: 11, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 7, c: 9, val: 0 }, { r: 11, c: 7, val: 1 }
-            ]
+            2: [{ r: 3, c: 7, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 9, c: 7, val: 0 }],
+            3: [{ r: 3, c: 7, val: 0 }, { r: 5, c: 7, val: 1 }, { r: 9, c: 5, val: 0 }, { r: 11, c: 9, val: 1 }],
+            4: [{ r: 1, c: 9, val: 1 }, { r: 3, c: 3, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 11, c: 5, val: 0 }],
+            5: [{ r: 3, c: 11, val: 0 }, { r: 5, c: 3, val: 1 }, { r: 7, c: 9, val: 0 }, { r: 11, c: 7, val: 1 }],
+            6: [{ r: 1, c: 5, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 9, c: 3, val: 0 }, { r: 9, c: 11, val: 0 }],
+            7: [{ r: 5, c: 7, val: 1 }, { r: 7, c: 3, val: 0 }, { r: 7, c: 11, val: 0 }, { r: 11, c: 3, val: 0 }],
+            8: [{ r: 1, c: 7, val: 1 }, { r: 3, c: 5, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 11, c: 11, val: 0 }],
+            9: [{ r: 3, c: 3, val: 0 }, { r: 5, c: 9, val: 1 }, { r: 9, c: 7, val: 0 }, { r: 11, c: 5, val: 0 }],
+            10: [{ r: 1, c: 11, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 7, c: 9, val: 0 }, { r: 11, c: 7, val: 1 }]
         };
 
         let mazeGrid = BASE_MAZE.map(row => [...row]);
+        let routeHeat = loadRouteHeat();
+        let lastRecordedTile = { r: -1, c: -1 };
 
         let currentLevel = 1;
         let scene, camera, renderer, clock;
         let snailGroup, idleMeshGroup, swingMeshGroup, swingArcMesh, bellGroup, homeBaseGroup;
-        let bellVelocity = { x: 3.0, z: 2.2 };
+        let bellVelocity = { x: 3.1, z: 2.3 };
         let isFrozen = false, freezeTimer = 0;
+        let spawnGraceTimer = SPAWN_GRACE_SECONDS;
         let homeCount = 0;
         let totalBabiesForLevel = 3;
         let playerHealth = 100;
@@ -437,80 +311,109 @@
 
         let moveFlags = { up: false, down: false, left: false, right: false };
         let babies = [], guards = [], projectiles = [], walls = [], wallMeshes = [], levelProps = [];
+        const modelCache = {};
 
         const homeBasePos = gridToWorld(13, 1);
 
         const tempPlayerBox = new THREE.Box3();
+        const tempSegment = new THREE.Line3();
+        const tempClosest = new THREE.Vector3();
+        const tempG = new THREE.Vector3();
+        const tempP = new THREE.Vector3();
+        const tempGL = new THREE.Vector3();
+        const tempPL = new THREE.Vector3();
+        const tempGR = new THREE.Vector3();
+        const tempPR = new THREE.Vector3();
+        const tempDir = new THREE.Vector3();
         const raycaster = new THREE.Raycaster();
         const gltfLoader = new THREE.GLTFLoader();
         const textureLoader = new THREE.TextureLoader();
+
+        function createEmptyHeatGrid() {
+            return Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(0));
+        }
+
+        function loadRouteHeat() {
+            try {
+                const raw = localStorage.getItem(ROUTE_STORAGE_KEY);
+                if (!raw) return createEmptyHeatGrid();
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length === MAZE_SIZE) return parsed;
+            } catch (_) {}
+            return createEmptyHeatGrid();
+        }
+
+        function saveRouteHeat() {
+            try {
+                localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(routeHeat));
+            } catch (_) {}
+        }
+
+        function recordPlayerRouteTile(x, z, spottedWeight = 1.0) {
+            const g = worldToGrid(x, z);
+            if (!isOpenTile(g.r, g.c)) return;
+            if (g.r === lastRecordedTile.r && g.c === lastRecordedTile.c && spottedWeight <= 1.0) return;
+            lastRecordedTile = { r: g.r, c: g.c };
+            routeHeat[g.r][g.c] = Math.min(25, (routeHeat[g.r][g.c] || 0) + spottedWeight);
+            updateRouteLearnedUI();
+            saveRouteHeat();
+        }
+
+        function getRouteHeatAt(r, c) {
+            if (r < 0 || r >= MAZE_SIZE || c < 0 || c >= MAZE_SIZE) return 0;
+            return routeHeat[r][c] || 0;
+        }
+
+        function getLearnedPercent() {
+            let totalHeat = 0;
+            for (let r = 0; r < MAZE_SIZE; r++) {
+                for (let c = 0; c < MAZE_SIZE; c++) {
+                    totalHeat += Math.min(10, routeHeat[r][c] || 0);
+                }
+            }
+            return Math.min(100, Math.round((totalHeat / 120) * 100));
+        }
+
+        function updateRouteLearnedUI() {
+            const el = document.getElementById('route-learned-pct');
+            if (el) el.innerText = `${getLearnedPercent()}%`;
+        }
 
         function sigmoid(z) {
             return 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
         }
 
         function createGuardBrain(rankLevel = 1) {
-            if (rankLevel >= 3) {
-                return {
-                    rankLabel: 'LVL 3+ EDUCATED',
-                    epochs: 5000,
-                    W1: [
-                        [1.8, -1.6, 1.4, -1.5, 1.2, -1.2, 0.9, -0.9],
-                        [-1.6, 1.8, -1.4, 1.5, 1.1, -1.1, 0.8, -0.8]
-                    ],
-                    b1: [-0.4, -0.4, 0.3, 0.3, -0.8, -0.8, -0.5, -0.5],
-                    W2: [[1.5], [1.5], [-1.3], [-1.3], [1.4], [1.4], [0.7], [0.7]],
-                    b2: [-0.9]
-                };
-            }
-            if (rankLevel === 2) {
-                return {
-                    rankLabel: 'LVL 2 PARANOID',
-                    epochs: 1400,
-                    W1: [
-                        [1.7, 1.5, 1.3, 1.2, 0.9, 1.1, 0.8, 1.0],
-                        [1.4, 1.6, 1.2, 1.4, 1.0, 0.9, 1.1, 0.8]
-                    ],
-                    b1: [0.6, 0.5, 0.4, 0.5, 0.3, 0.4, 0.3, 0.4],
-                    W2: [[1.1], [1.1], [0.9], [1.0], [0.8], [0.9], [0.8], [0.9]],
-                    b2: [0.55]
-                };
-            }
+            const learnBoost = Math.min(0.9, rankLevel * 0.25);
             return {
-                rankLabel: 'LVL 1 NEWBIE',
-                epochs: 200,
-                W1: [
-                    [0.35, -0.25, 0.2, 0.15, -0.15, 0.25, 0.1, -0.2],
-                    [-0.2, 0.3, 0.15, -0.25, 0.2, -0.1, 0.25, 0.1]
-                ],
-                b1: [-0.2, -0.15, 0.0, -0.1, 0.05, -0.05, 0.0, -0.1],
-                W2: [[0.4], [0.35], [0.25], [-0.2], [0.3], [0.2], [0.15], [-0.15]],
-                b2: [-0.45]
+                rankLabel: rankLevel >= 3 ? 'LVL 3+ ADAPTIVE' : (rankLevel === 2 ? 'LVL 2 TRACKER' : 'LVL 1 LEARNER'),
+                learnBoost,
+                W1: [[1.8, -1.6, 1.4, -1.5, 1.2, -1.2, 0.9, -0.9], [-1.6, 1.8, -1.4, 1.5, 1.1, -1.1, 0.8, -0.8]],
+                b1: [-0.4, -0.4, 0.3, 0.3, -0.8, -0.8, -0.5, -0.5],
+                W2: [[1.5], [1.5], [-1.3], [-1.3], [1.4], [1.4], [0.7], [0.7]],
+                b2: [-0.9]
             };
         }
 
-        function evaluateGuardBrain(guard, sightInput, noiseInput) {
+        function evaluateGuardBrain(guard, sightInput, noiseInput, routeMemoryInput = 0) {
             const brain = guard.brain;
-            const x = [sightInput, noiseInput];
-            const hidden = [];
+            let outSum = brain.b2[0] + routeMemoryInput * (0.45 + brain.learnBoost);
             for (let j = 0; j < 8; j++) {
-                const sum = x[0] * brain.W1[0][j] + x[1] * brain.W1[1][j] + brain.b1[j];
-                hidden.push(Math.tanh(sum));
-            }
-            let outSum = brain.b2[0];
-            for (let j = 0; j < 8; j++) {
-                outSum += hidden[j] * brain.W2[j][0];
+                const h = Math.tanh(
+                    sightInput * brain.W1[0][j] +
+                    (noiseInput + routeMemoryInput * 0.5) * brain.W1[1][j] +
+                    brain.b1[j]
+                );
+                outSum += h * brain.W2[j][0];
             }
             return sigmoid(outSum);
         }
 
         function getLevelConfig(lvl) {
             let ranks = [];
-            if (lvl === 1) {
-                ranks = [1, 1, 1];
-            } else if (lvl === 2) {
-                ranks = [2, 2, 1, 2];
-            } else {
+            if (lvl === 1) ranks = [1, 1, 1];
+            else if (lvl === 2) ranks = [2, 2, 1, 2];
+            else {
                 const totalGuards = Math.min(6, 3 + Math.floor(lvl / 2));
                 for (let i = 0; i < totalGuards; i++) {
                     if (i === totalGuards - 1) ranks.push(1);
@@ -518,45 +421,50 @@
                     else ranks.push(2);
                 }
             }
-
             const babyCount = Math.min(6, 3 + Math.floor((lvl - 1) / 2));
             const subtitle =
-                lvl === 1 ? 'Newbie Guards • Core Maze' :
-                lvl === 2 ? 'Paranoid Surge • Maze Shift II' :
-                lvl < 10 ? `Mixed Squads (Vets + Newbies) • Maze ${lvl}` :
+                lvl === 1 ? 'Learning Guards • Core Maze' :
+                lvl === 2 ? 'Route Trackers • Maze Shift II' :
+                lvl < 10 ? `Adaptive Squads • Maze ${lvl}` :
                 'FINAL SECTOR (10/10) • Jumps to Level 11–20';
-
             return { ranks, babyCount, subtitle };
         }
 
         function gridToWorld(r, c) {
-            return {
-                x: c * CELL_SIZE - gridOffset,
-                z: r * CELL_SIZE - gridOffset
-            };
+            return { x: c * CELL_SIZE - gridOffset, z: r * CELL_SIZE - gridOffset };
         }
 
         function worldToGrid(x, z) {
             const c = Math.round((x + gridOffset) / CELL_SIZE);
             const r = Math.round((z + gridOffset) / CELL_SIZE);
-            return {
-                r: Math.max(0, Math.min(MAZE_SIZE - 1, r)),
-                c: Math.max(0, Math.min(MAZE_SIZE - 1, c))
-            };
+            return { r: Math.max(0, Math.min(MAZE_SIZE - 1, r)), c: Math.max(0, Math.min(MAZE_SIZE - 1, c)) };
         }
 
         function isOpenTile(r, c) {
-            if (r < 0 || r >= MAZE_SIZE || c < 0 || c >= MAZE_SIZE) return false;
-            return mazeGrid[r][c] === 0;
+            return r >= 0 && r < MAZE_SIZE && c >= 0 && c < MAZE_SIZE && mazeGrid[r][c] === 0;
         }
 
         function buildMazeGridForLevel(lvl) {
             mazeGrid = BASE_MAZE.map(row => [...row]);
-            const toggles = LEVEL_WALL_TOGGLES[lvl] || [];
-            toggles.forEach(t => {
+            (LEVEL_WALL_TOGGLES[lvl] || []).forEach(t => {
                 if ((t.r === 13 && t.c === 1) || (t.r === 12 && t.c === 1)) return;
                 mazeGrid[t.r][t.c] = t.val;
             });
+        }
+
+        function loadCachedModel(url, scale, onReady) {
+            if (modelCache[url]) {
+                onReady(modelCache[url].clone());
+                return;
+            }
+            gltfLoader.load(url, (gltf) => {
+                const template = gltf.scene;
+                const box = new THREE.Box3().setFromObject(template);
+                template.position.y = -box.min.y;
+                template.scale.set(scale, scale, scale);
+                modelCache[url] = template;
+                onReady(template.clone());
+            }, undefined, () => {});
         }
 
         function init() {
@@ -568,14 +476,17 @@
             clock = new THREE.Clock();
             camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setPixelRatio(1);
+            renderer.domElement.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                endGame(false, 'GRAPHICS CONTEXT LOST!');
+            });
             container.appendChild(renderer.domElement);
 
-            const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
-            scene.add(ambientLight);
-const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
+            scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+            const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             dirLight.position.set(20, 40, 20);
             scene.add(dirLight);
 
@@ -583,30 +494,29 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             spawnHomeBase();
             spawnLibertyBell();
             loadLevel(1, true);
+            updateRouteLearnedUI();
 
-            bindDPad();
+     bindDPad();
             bindSwingAction();
-
             window.addEventListener('resize', onWindowResize);
             requestAnimationFrame(animate);
         }
 
         function clearLevelEntities() {
-            wallMeshes.forEach(m => scene.remove(m));
+            [...wallMeshes, ...levelProps, ...babies.map(b => b.mesh), ...guards.map(g => g.mesh), ...projectiles.map(p => p.mesh)]
+                .forEach(obj => scene.remove(obj));
             wallMeshes = [];
             walls = [];
-
-            levelProps.forEach(p => scene.remove(p));
             levelProps = [];
-
-            babies.forEach(b => scene.remove(b.mesh));
             babies = [];
-
-            guards.forEach(g => scene.remove(g.mesh));
             guards = [];
-
-            projectiles.forEach(pr => scene.remove(pr.mesh));
             projectiles = [];
+        }
+
+        function updateHealthUI() {
+            const fill = document.getElementById('health-bar-fill');
+            fill.style.width = playerHealth + '%';
+            fill.style.backgroundColor = playerHealth < 30 ? '#ff0055' : (playerHealth < 60 ? '#ffea00' : '#00ffcc');
         }
 
         function loadLevel(lvl, resetHealth = false) {
@@ -619,20 +529,17 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             if (resetHealth) playerHealth = 100;
             isFrozen = false;
             freezeTimer = 0;
+            spawnGraceTimer = SPAWN_GRACE_SECONDS;
             isGameOver = false;
             levelWon = false;
+            lastRecordedTile = { r: -1, c: -1 };
 
             document.getElementById('title').innerText = `STELLAPODS - LEVEL ${currentLevel} / ${MAX_SINGLE_FILE_LEVEL}`;
             document.getElementById('level-subtitle').innerText = cfg.subtitle;
             document.getElementById('rescued-count').innerText = `0 / ${totalBabiesForLevel}`;
             document.getElementById('status-msg').style.display = 'none';
             document.getElementById('game-over-modal').style.display = 'none';
-
-            const fill = document.getElementById('health-bar-fill');
-            fill.style.width = playerHealth + '%';
-            if (playerHealth < 30) fill.style.backgroundColor = '#ff0055';
-            else if (playerHealth < 60) fill.style.backgroundColor = '#ffea00';
-            else fill.style.backgroundColor = '#00ffcc';
+            updateHealthUI();
 
             buildMazeGridForLevel(currentLevel);
             buildMazeGeometry();
@@ -652,11 +559,10 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
 
         function createFallbackTexture(c1, c2) {
             const canvas = document.createElement('canvas');
-            canvas.width = 256; canvas.height = 256;
+            canvas.width = 128; canvas.height = 128;
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = c1; ctx.fillRect(0, 0, 256, 256);
-            ctx.fillStyle = c2; ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
-            ctx.strokeStyle = '#00ffcc'; ctx.lineWidth = 4; ctx.strokeRect(0, 0, 256, 256);
+            ctx.fillStyle = c1; ctx.fillRect(0, 0, 128, 128);
+            ctx.fillStyle = c2; ctx.fillRect(0, 0, 64, 64); ctx.fillRect(64, 64, 64, 64);
             return new THREE.CanvasTexture(canvas);
         }
 
@@ -665,15 +571,16 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
                 (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 12); t.needsUpdate = true; },
                 undefined, () => createFallbackTexture('#0f0f2d', '#1a1a40')
             );
-            const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.5 });
-            const floorGeo = new THREE.PlaneGeometry(MAZE_SIZE * CELL_SIZE, MAZE_SIZE * CELL_SIZE);
-            const floor = new THREE.Mesh(floorGeo, floorMat);
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(MAZE_SIZE * CELL_SIZE, MAZE_SIZE * CELL_SIZE),
+                new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.5 })
+            );
             floor.rotation.x = -Math.PI / 2;
             scene.add(floor);
             levelProps.push(floor);
 
             const wallTex = textureLoader.load(ASSETS.wallTex,
-                (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); t.needsUpdate = true; },
+                (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; },
                 undefined, () => createFallbackTexture('#1a233a', '#223355')
             );
             const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.4, metalness: 0.1 });
@@ -694,37 +601,20 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
 
         function spawnHomeBase() {
             homeBaseGroup = new THREE.Group();
+            homeBaseGroup.position.set(homeBasePos.x, 0.05, homeBasePos.z);
             scene.add(homeBaseGroup);
 
-            const baseLight = new THREE.PointLight(0x00ffcc, 3.5, 15);
-            baseLight.position.set(0, 4.0, 0);
-            homeBaseGroup.add(baseLight);
-
             const ringMesh = new THREE.Mesh(
-                new THREE.RingGeometry(1.1, 1.45, 24),
-                new THREE.MeshBasicMaterial({ color: 0x00ffcc, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+                new THREE.RingGeometry(1.1, 1.45, 20),
+                new THREE.MeshBasicMaterial({ color: 0x00ffcc, side: THREE.DoubleSide })
             );
             ringMesh.rotation.x = -Math.PI / 2;
             ringMesh.position.y = 0.02;
             homeBaseGroup.add(ringMesh);
 
-            gltfLoader.load(ASSETS.baseModel, (gltf) => {
-                const model = gltf.scene;
+            loadCachedModel(ASSETS.baseModel, 5.8, (model) => {
                 model.rotation.x = Math.PI / 2;
-                model.scale.set(5.8, 5.8, 5.8);
-                model.updateMatrixWorld(true);
-                const box = new THREE.Box3().setFromObject(model);
-                model.position.y = -box.min.y;
                 homeBaseGroup.add(model);
-                homeBaseGroup.position.set(homeBasePos.x, 0.05, homeBasePos.z);
-            }, undefined, () => {
-                const fallbackHull = new THREE.Mesh(
-                    new THREE.CylinderGeometry(1.5, 1.5, 0.5, 16),
-                    new THREE.MeshStandardMaterial({ color: 0x004466, emissive: 0x00aaff })
-                );
-                fallbackHull.position.y = 0.25;
-                homeBaseGroup.add(fallbackHull);
-                homeBaseGroup.position.set(homeBasePos.x, 0, homeBasePos.z);
             });
         }
 
@@ -741,55 +631,24 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             snailGroup.add(swingMeshGroup);
 
             swingArcMesh = new THREE.Mesh(
-                new THREE.RingGeometry(0.9, 2.55, 28, 1, -Math.PI * 0.45, Math.PI * 0.9),
-                new THREE.MeshBasicMaterial({
-                    color: 0xff5ca8,
-                    side: THREE.DoubleSide,
-                    transparent: true,
-                    opacity: 0.0
-                })
+                new THREE.RingGeometry(0.9, 3.2, 20, 1, -Math.PI * 0.55, Math.PI * 1.1),
+                new THREE.MeshBasicMaterial({ color: 0xff5ca8, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
             );
             swingArcMesh.rotation.x = -Math.PI / 2;
             swingArcMesh.position.y = 0.45;
             swingMeshGroup.add(swingArcMesh);
 
             const strikeBlade = new THREE.Mesh(
-                new THREE.BoxGeometry(0.25, 0.25, 1.6),
+                new THREE.BoxGeometry(0.28, 0.28, 1.85),
                 new THREE.MeshBasicMaterial({ color: 0x00ffcc })
             );
-            strikeBlade.position.set(0.7, 0.65, 0.7);
+            strikeBlade.position.set(0.75, 0.65, 0.75);
             swingMeshGroup.add(strikeBlade);
 
-            gltfLoader.load(ASSETS.playerModel, (gltf) => {
-                const model = gltf.scene;
-                const box = new THREE.Box3().setFromObject(model);
-                model.position.y = -box.min.y;
-                model.scale.set(0.7, 0.7, 0.7);
+            loadCachedModel(ASSETS.playerModel, 0.7, (model) => {
                 idleMeshGroup.add(model);
                 swingMeshGroup.add(model.clone());
-            }, undefined, () => {
-                const body = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.6, 1.2, 8),
-                    new THREE.MeshStandardMaterial({ color: 0xff007f })
-                );
-                body.rotation.x = Math.PI / 3;
-                body.position.y = 0.5;
-                idleMeshGroup.add(body);
             });
-
-            if (ASSETS.playerSwingModel) {
-                gltfLoader.load(ASSETS.playerSwingModel, (gltf) => {
-                    while (swingMeshGroup.children.length > 0) {
-                        swingMeshGroup.remove(swingMeshGroup.children[0]);
-                    }
-                    swingMeshGroup.add(swingArcMesh);
-                    const actionModel = gltf.scene;
-                    const box = new THREE.Box3().setFromObject(actionModel);
-                    actionModel.position.y = -box.min.y;
-                    actionModel.scale.set(0.7, 0.7, 0.7);
-                    swingMeshGroup.add(actionModel);
-                });
-            }
         }
 
         function spawnLibertyBell() {
@@ -797,61 +656,25 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             bellGroup.position.set(0, 1.2, 0);
             scene.add(bellGroup);
 
-            const bellLight = new THREE.PointLight(0x00ffff, 2, 8);
-            bellGroup.add(bellLight);
-
-            gltfLoader.load(ASSETS.bellModel, (gltf) => {
-                const model = gltf.scene;
-                const box = new THREE.Box3().setFromObject(model);
-                model.position.y = -box.min.y;
-                model.scale.set(0.55, 0.55, 0.55);
-                bellGroup.add(model);
-            }, undefined, () => {
-                const bellMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x004455, roughness: 0.2 });
-                const bellMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.6, 1.1, 12), bellMat);
-                bellMesh.position.y = 0.6;
-                bellGroup.add(bellMesh);
-            });
+            loadCachedModel(ASSETS.bellModel, 0.55, (model) => bellGroup.add(model));
         }
 
         function spawnBabiesForLevel(count) {
             const candidateCoords = [
-                { r: 1, c: 13 },
-                { r: 11, c: 13 },
-                { r: 9, c: 1 },
-                { r: 1, c: 1 },
-                { r: 5, c: 7 },
-                { r: 13, c: 13 }
+                { r: 1, c: 13 }, { r: 11, c: 13 }, { r: 9, c: 1 },
+                { r: 1, c: 1 }, { r: 5, c: 7 }, { r: 13, c: 13 }
             ];
-
             for (let idx = 0; idx < count; idx++) {
                 const coord = candidateCoords[idx % candidateCoords.length];
-                let pos = gridToWorld(coord.r, coord.c);
-                if (!isOpenTile(coord.r, coord.c)) pos = gridToWorld(1, 1);
-
+                const pos = isOpenTile(coord.r, coord.c) ? gridToWorld(coord.r, coord.c) : gridToWorld(1, 1);
                 const babyGroup = new THREE.Group();
                 babyGroup.position.set(pos.x, 0.3, pos.z);
                 scene.add(babyGroup);
-
-                gltfLoader.load(ASSETS.babyModel, (gltf) => {
-                    const model = gltf.scene;
-                    const box = new THREE.Box3().setFromObject(model);
-                    model.position.y = -box.min.y;
-                    model.scale.set(0.35, 0.35, 0.35);
-                    babyGroup.add(model);
-                }, undefined, () => {
-                    const shell = new THREE.Mesh(
-                        new THREE.SphereGeometry(0.3, 12, 12),
-                        new THREE.MeshStandardMaterial({ color: 0x00ffcc, roughness: 0.3 })
-                    );
-                    shell.position.set(0, 0.3, -0.1);
-                    babyGroup.add(shell);
-                });
-
+                loadCachedModel(ASSETS.babyModel, 0.35, (model) => babyGroup.add(model));
                 babies.push({ id: idx, mesh: babyGroup, following: false, returnedHome: false });
             }
         }
-
+        // Weighted patrol selection biased toward tiles you frequently travel or get spotted in
         function pickNextPatrolTarget(guard) {
             const dirs = [
                 { dr: -1, dc: 0, rot: Math.PI },
@@ -860,17 +683,29 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
                 { dr: 0, dc: 1, rot: Math.PI / 2 }
             ];
             const openDirs = dirs.filter(d => isOpenTile(guard.gridR + d.dr, guard.gridC + d.dc));
-            if (openDirs.length === 0) return;
-
+            if (!openDirs.length) return;
             const nonReverse = openDirs.filter(d => !(d.dr === -guard.lastDr && d.dc === -guard.lastDc));
-            const pool = nonReverse.length > 0 ? nonReverse : openDirs;
-            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            const pool = nonReverse.length ? nonReverse : openDirs;
 
-            const nextR = guard.gridR + chosen.dr;
-            const nextC = guard.gridC + chosen.dc;
-            guard.targetPos = gridToWorld(nextR, nextC);
-            guard.nextR = nextR;
-            guard.nextC = nextC;
+            const learnFactor = 0.45 + (guard.rankLevel || 1) * 0.3;
+            const weights = pool.map(d => {
+                const heat = getRouteHeatAt(guard.gridR + d.dr, guard.gridC + d.dc);
+                return 1 + heat * learnFactor;
+            });
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+            let roll = Math.random() * totalWeight;
+            let chosen = pool[0];
+            for (let i = 0; i < pool.length; i++) {
+                roll -= weights[i];
+                if (roll <= 0) {
+                    chosen = pool[i];
+                    break;
+                }
+            }
+
+            guard.nextR = guard.gridR + chosen.dr;
+            guard.nextC = guard.gridC + chosen.dc;
+            guard.targetPos = gridToWorld(guard.nextR, guard.nextC);
             guard.lastDr = chosen.dr;
             guard.lastDc = chosen.dc;
             guard.mesh.rotation.y = chosen.rot;
@@ -887,29 +722,28 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
 
             const placeholderMesh = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.45, 0.45, 1.4, 8),
-                new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0x550000, roughness: 0.3 })
+                new THREE.MeshStandardMaterial({ color: 0xff3300, emissive: 0x550000 })
             );
             placeholderMesh.position.y = 0.7;
             guardGroup.add(placeholderMesh);
 
-            gltfLoader.load(ASSETS.guardModel, (gltf) => {
-                const model = gltf.scene;
-                const box = new THREE.Box3().setFromObject(model);
-                model.position.y = -box.min.y;
-                model.scale.set(0.65, 0.65, 0.65);
+            loadCachedModel(ASSETS.guardModel, 0.65, (model) => {
                 guardGroup.add(model);
                 guardGroup.remove(placeholderMesh);
-            }, undefined, () => {});
+            });
 
             const guardObj = {
                 id: 'VGD-' + String(guardCounter).padStart(2, '0'),
                 channel: 'CH-' + ((guardCounter % 3) + 1),
                 startR: safeStart.r,
                 startC: safeStart.c,
-                rankLevel: rankLevel,
+                rankLevel,
                 brain: createGuardBrain(rankLevel),
                 alertScore: 0,
                 noiseCue: 0,
+                stunTimer: 0,
+                sightCooldown: Math.random() * 0.12,
+                cachedSight: false,
                 investigatePos: null,
                 mesh: guardGroup,
                 gridR: safeStart.r,
@@ -923,21 +757,17 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
                 state: 'PATROL',
                 lostSightTimer: 0
             };
-
             pickNextPatrolTarget(guardObj);
             return guardObj;
-            function spawnGuardsForLevel(ranks) {
+        }
+
+        function spawnGuardsForLevel(ranks) {
             const patrolSpawns = [
-                { r: 3, c: 7 },
-                { r: 5, c: 11 },
-                { r: 7, c: 3 },
-                { r: 11, c: 9 },
-                { r: 1, c: 7 },
-                { r: 9, c: 5 }
+                { r: 3, c: 7 }, { r: 5, c: 11 }, { r: 7, c: 9 },
+                { r: 11, c: 9 }, { r: 1, c: 7 }, { r: 9, c: 7 }
             ];
             ranks.forEach((rk, idx) => {
-                const sp = patrolSpawns[idx % patrolSpawns.length];
-                guards.push(createSingleGuard(sp, rk));
+                guards.push(createSingleGuard(patrolSpawns[idx % patrolSpawns.length], rk));
             });
         }
 
@@ -946,6 +776,47 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             const idx = guards.indexOf(guard);
             const freshGuard = createSingleGuard({ r: guard.startR, c: guard.startC }, 1);
             if (idx !== -1) guards[idx] = freshGuard;
+        }
+
+        function segmentIntersectsAnyWall(pStart, pEnd) {
+            tempSegment.set(pStart, pEnd);
+            for (let i = 0; i < walls.length; i++) {
+                if (walls[i].intersectLine(tempSegment, tempClosest) !== null) return true;
+            }
+            return false;
+        }
+
+        function checkLineOfSight(guardPos, playerPos) {
+            const eyeY = 1.1;
+            tempG.set(guardPos.x, eyeY, guardPos.z);
+            tempP.set(playerPos.x, eyeY, playerPos.z);
+
+            if (segmentIntersectsAnyWall(tempG, tempP)) return false;
+
+            const dx = tempP.x - tempG.x;
+            const dz = tempP.z - tempG.z;
+            const len = Math.hypot(dx, dz);
+            if (len > 0.001) {
+                const perpX = (-dz / len) * 0.25;
+                const perpZ = (dx / len) * 0.25;
+                tempGL.set(tempG.x + perpX, eyeY, tempG.z + perpZ);
+                tempPL.set(tempP.x + perpX, eyeY, tempP.z + perpZ);
+                tempGR.set(tempG.x - perpX, eyeY, tempG.z - perpZ);
+                tempPR.set(tempP.x - perpX, eyeY, tempP.z - perpZ);
+                if (segmentIntersectsAnyWall(tempGL, tempPL) && segmentIntersectsAnyWall(tempGR, tempPR)) {
+                    return false;
+                }
+            }
+
+            tempDir.subVectors(tempP, tempG).normalize();
+            raycaster.set(tempG, tempDir);
+            raycaster.far = tempG.distanceTo(tempP);
+            return raycaster.intersectObjects(wallMeshes, false).length === 0;
+        }
+           function flashBadge(id) {
+            const el = document.getElementById(id);
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 1400);
         }
 
         function triggerSwingAction() {
@@ -969,66 +840,41 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             for (let i = guards.length - 1; i >= 0; i--) {
                 const g = guards[i];
                 const dist = g.mesh.position.distanceTo(playerPos);
-
                 if (dist <= SWING_HIT_RANGE) {
                     respawnGuardAsNewbie(g);
                     hitAnyGuard = true;
                 } else if (dist <= SWING_HEAR_RANGE) {
                     g.noiseCue = 1.0;
-                    const lurePos = { x: playerPos.x, z: playerPos.z };
-                    const score = evaluateGuardBrain(g, 0, g.noiseCue);
+                    g.stunTimer = 0.9;
+                    const score = evaluateGuardBrain(g, 0, g.noiseCue, 0.3);
                     g.alertScore = score;
-                    const threshold = (g.rankLevel >= 3) ? 0.65 : 0.35;
-                    if (score >= threshold) {
+                    if (score >= (g.rankLevel >= 3 ? 0.65 : 0.30) || g.rankLevel <= 2) {
                         g.state = 'INVESTIGATE';
-                        g.investigatePos = lurePos;
+                        g.investigatePos = { x: playerPos.x, z: playerPos.z };
                         g.lostSightTimer = 0;
                         luredAnyGuard = true;
                     }
                 }
             }
 
-            if (hitAnyGuard) {
-                const hitMsg = document.getElementById('hit-feedback-msg');
-                hitMsg.style.display = 'block';
-                setTimeout(() => { hitMsg.style.display = 'none'; }, 1400);
-            }
-            if (luredAnyGuard) {
-                const disMsg = document.getElementById('distract-msg');
-                disMsg.style.display = 'block';
-                setTimeout(() => { disMsg.style.display = 'none'; }, 1400);
-            }
+            if (hitAnyGuard) flashBadge('hit-feedback-msg');
+            if (luredAnyGuard) flashBadge('distract-msg');
         }
 
         function toggleBrainInspector() {
             brainInspectorOpen = !brainInspectorOpen;
-            const btn = document.getElementById('btn-toggle-brain');
-            const box = document.getElementById('neural-inspector');
-            btn.innerText = brainInspectorOpen ? 'NEURAL SCAN: ON' : 'NEURAL SCAN: OFF';
-            box.style.display = brainInspectorOpen ? 'block' : 'none';
+            document.getElementById('btn-toggle-brain').innerText = brainInspectorOpen ? 'NEURAL SCAN: ON' : 'NEURAL SCAN: OFF';
+            document.getElementById('neural-inspector').style.display = brainInspectorOpen ? 'block' : 'none';
         }
 
         function updateBrainInspector() {
             if (!brainInspectorOpen) return;
-            const box = document.getElementById('neural-inspector');
-            box.innerHTML = guards.map(g => {
-                const pct = Math.round(g.alertScore * 100);
-                return `<div><b>${g.id}</b> [${g.brain.rankLabel}]<br>${g.state} • Alert ${pct}% • ${g.channel}</div>`;
-            }).join('<hr style="border:0;border-top:1px solid rgba(0,255,204,0.15);margin:3px 0;">');
-        }
-
-        function checkLineOfSight(guardPos, playerPos) {
-            const direction = new THREE.Vector3();
-            direction.subVectors(playerPos, guardPos).normalize();
-            const startPoint = guardPos.clone().add(direction.clone().multiplyScalar(0.5));
-            raycaster.set(startPoint, direction);
-            const intersects = raycaster.intersectObjects(wallMeshes, true);
-            if (intersects.length > 0) {
-                const distanceToWall = intersects[0].distance;
-                const distanceToPlayer = guardPos.distanceTo(playerPos);
-                if (distanceToWall < distanceToPlayer - 0.5) return false;
-            }
-            return true;
+            const pct = getLearnedPercent();
+            document.getElementById('neural-inspector').innerHTML =
+                `<div style="color:#00ffcc;margin-bottom:4px;"><b>Route Memory:</b> ${pct}% learned</div>` +
+                guards.map(g =>
+                    `<div><b>${g.id}</b> [${g.brain.rankLabel}]<br>${g.state} • Alert ${Math.round(g.alertScore * 100)}% • ${g.channel}</div>`
+                ).join('<hr style="border:0;border-top:1px solid rgba(0,255,204,0.15);margin:3px 0;">');
         }
 
         function bindDPad() {
@@ -1036,57 +882,66 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             Object.keys(btnMap).forEach(id => {
                 const btn = document.getElementById(id);
                 const key = btnMap[id];
-                const startAction = (e) => { e.preventDefault(); moveFlags[key] = true; btn.classList.add('active'); };
-                const stopAction = (e) => { e.preventDefault(); moveFlags[key] = false; btn.classList.remove('active'); };
-                btn.addEventListener('touchstart', startAction, { passive: false });
-                btn.addEventListener('touchend', stopAction, { passive: false });
-                btn.addEventListener('touchcancel', stopAction, { passive: false });
-                btn.addEventListener('mousedown', startAction);
-                btn.addEventListener('mouseup', stopAction);
-                btn.addEventListener('mouseleave', stopAction);
+                const onPress = (e) => { e.preventDefault(); moveFlags[key] = true; btn.classList.add('active'); };
+                const onRelease = (e) => { e.preventDefault(); moveFlags[key] = false; btn.classList.remove('active'); };
+                ['touchstart', 'mousedown'].forEach(ev => btn.addEventListener(ev, onPress, { passive: false }));
+                ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => btn.addEventListener(ev, onRelease, { passive: false }));
             });
+
             window.addEventListener('keydown', e => {
-                if (['w','ArrowUp'].includes(e.key)) moveFlags.up = true;
-                if (['s','ArrowDown'].includes(e.key)) moveFlags.down = true;
-                if (['a','ArrowLeft'].includes(e.key)) moveFlags.left = true;
-                if (['d','ArrowRight'].includes(e.key)) moveFlags.right = true;
-                if (e.key === ' ' || e.key === 'Enter' || e.key === 'f' || e.key === 'F') {
-                    e.preventDefault();
-                    triggerSwingAction();
-                }
+                if (['w', 'ArrowUp'].includes(e.key)) moveFlags.up = true;
+                if (['s', 'ArrowDown'].includes(e.key)) moveFlags.down = true;
+                if (['a', 'ArrowLeft'].includes(e.key)) moveFlags.left = true;
+                if (['d', 'ArrowRight'].includes(e.key)) moveFlags.right = true;
+                if ([' ', 'Enter', 'f', 'F'].includes(e.key)) { e.preventDefault(); triggerSwingAction(); }
             });
             window.addEventListener('keyup', e => {
-                if (['w','ArrowUp'].includes(e.key)) moveFlags.up = false;
-                if (['s','ArrowDown'].includes(e.key)) moveFlags.down = false;
-                if (['a','ArrowLeft'].includes(e.key)) moveFlags.left = false;
-                if (['d','ArrowRight'].includes(e.key)) moveFlags.right = false;
+                if (['w', 'ArrowUp'].includes(e.key)) moveFlags.up = false;
+                if (['s', 'ArrowDown'].includes(e.key)) moveFlags.down = false;
+                if (['a', 'ArrowLeft'].includes(e.key)) moveFlags.left = false;
+                if (['d', 'ArrowRight'].includes(e.key)) moveFlags.right = false;
             });
         }
 
         function bindSwingAction() {
             const swingBtn = document.getElementById('btn-swing');
-            swingBtn.addEventListener('touchstart', (e) => { e.preventDefault(); triggerSwingAction(); }, { passive: false });
-            swingBtn.addEventListener('mousedown', (e) => { e.preventDefault(); triggerSwingAction(); });
+            ['touchstart', 'mousedown'].forEach(ev =>
+                swingBtn.addEventListener(ev, (e) => { e.preventDefault(); triggerSwingAction(); }, { passive: false })
+            );
         }
 
         function shootLaser(guardPos) {
             if (!snailGroup) return;
-            const laserGeo = new THREE.SphereGeometry(0.18, 8, 8);
-            const laserMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-            const laserMesh = new THREE.Mesh(laserGeo, laserMat);
-            laserMesh.position.set(guardPos.x, 0.8, guardPos.z);
-            scene.add(laserMesh);
-            const dir = new THREE.Vector3().subVectors(snailGroup.position, guardPos).normalize();
-            projectiles.push({ mesh: laserMesh, dir: dir, life: 120 });
+            const dir = new THREE.Vector3().subVectors(snailGroup.position, guardPos);
+            dir.y = 0;
+            if (dir.lengthSq() < 0.0001) return;
+            dir.normalize();
+
+            const boltGroup = new THREE.Group();
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(0.22, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            const halo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.36, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xff0055, transparent: true, opacity: 0.75 })
+            );
+            boltGroup.add(core);
+            boltGroup.add(halo);
+
+            boltGroup.position.set(
+                guardPos.x + dir.x * 0.75,
+                0.95,
+                guardPos.z + dir.z * 0.75
+            );
+            scene.add(boltGroup);
+            projectiles.push({ mesh: boltGroup, dir, life: 140 });
         }
 
         function takeDamage(amount) {
             playerHealth = Math.max(0, playerHealth - amount);
-            const fill = document.getElementById('health-bar-fill');
-            fill.style.width = playerHealth + '%';
-            if (playerHealth < 30) fill.style.backgroundColor = '#ff0055';
-            else if (playerHealth < 60) fill.style.backgroundColor = '#ffea00';
-            if (playerHealth <= 0) endGame(false, "HEALTH DEPLETED!");
+            updateHealthUI();
+            if (playerHealth <= 0) endGame(false, 'HEALTH DEPLETED!');
         }
 
         function checkWallCollision(newPos, radius = 0.35) {
@@ -1098,64 +953,80 @@ const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
             return false;
         }
 
+        function moveEntitySafely(mesh, nextX, nextZ, step, dx, dz, radius = 0.35) {
+            if (step > 0) {
+                const len = Math.hypot(dx, dz) || 1;
+                const tx = mesh.position.x + (dx / len) * step;
+                const tz = mesh.position.z + (dz / len) * step;
+                if (!checkWallCollision({ x: tx, z: mesh.position.z }, radius)) mesh.position.x = tx;
+                if (!checkWallCollision({ x: mesh.position.x, z: tz }, radius)) mesh.position.z = tz;
+            } else {
+                if (!checkWallCollision({ x: nextX, z: mesh.position.z }, radius)) mesh.position.x = nextX;
+                if (!checkWallCollision({ x: mesh.position.x, z: nextZ }, radius)) mesh.position.z = nextZ;
+            }
+        }
+
         function updateGPS() {
-            const gpsCanvas = document.getElementById('gps-canvas');
-            const ctx = gpsCanvas.getContext('2d');
+            const ctx = document.getElementById('gps-canvas').getContext('2d');
             ctx.clearRect(0, 0, 110, 110);
             const mapScale = 90 / (MAZE_SIZE * CELL_SIZE);
-            const centerX = 55, centerY = 55;
+            const cx = 55, cy = 55;
+
             ctx.fillStyle = '#112233';
             for (let r = 0; r < MAZE_SIZE; r++) {
                 for (let c = 0; c < MAZE_SIZE; c++) {
                     if (mazeGrid[r][c] === 1) {
-                        const wx = (c * CELL_SIZE - gridOffset) * mapScale + centerX;
-                        const wz = (r * CELL_SIZE - gridOffset) * mapScale + centerY;
-                        ctx.fillRect(wx - 2.5, wz - 2.5, 5, 5);
+                        ctx.fillRect((c * CELL_SIZE - gridOffset) * mapScale + cx - 2.5, (r * CELL_SIZE - gridOffset) * mapScale + cy - 2.5, 5, 5);
                     }
                 }
             }
-            const hx = homeBasePos.x * mapScale + centerX;
-            const hz = homeBasePos.z * mapScale + centerY;
-            ctx.fillStyle = '#00ffcc'; ctx.fillRect(hx - 4.5, hz - 4.5, 9, 9);
+
+            ctx.fillStyle = '#00ffcc';
+            ctx.fillRect(homeBasePos.x * mapScale + cx - 4.5, homeBasePos.z * mapScale + cy - 4.5, 9, 9);
+
             ctx.fillStyle = '#ffff00';
             babies.forEach(b => {
                 if (!b.returnedHome) {
-                    const bx = b.mesh.position.x * mapScale + centerX;
-                    const bz = b.mesh.position.z * mapScale + centerY;
-                    ctx.beginPath(); ctx.arc(bx, bz, 2.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(b.mesh.position.x * mapScale + cx, b.mesh.position.z * mapScale + cy, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
                 }
             });
+
             guards.forEach(g => {
-                ctx.fillStyle = (g.state === 'CHASE') ? '#ff0000' : (g.state === 'INVESTIGATE' ? '#00f2ff' : '#ff0055');
-                const gx = g.mesh.position.x * mapScale + centerX;
-                const gz = g.mesh.position.z * mapScale + centerY;
-                ctx.beginPath(); ctx.arc(gx, gz, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = g.state === 'CHASE' ? '#ff0000' : (g.state === 'INVESTIGATE' ? '#00f2ff' : '#ff0055');
+                ctx.beginPath();
+                ctx.arc(g.mesh.position.x * mapScale + cx, g.mesh.position.z * mapScale + cy, 3, 0, Math.PI * 2);
+                ctx.fill();
             });
+
             if (bellGroup) {
                 ctx.fillStyle = '#00ffff';
-                const lx = bellGroup.position.x * mapScale + centerX;
-                const lz = bellGroup.position.z * mapScale + centerY;
-                ctx.beginPath(); ctx.arc(lx, lz, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath();
+                ctx.arc(bellGroup.position.x * mapScale + cx, bellGroup.position.z * mapScale + cy, 3, 0, Math.PI * 2);
+                ctx.fill();
             }
+
             if (snailGroup) {
-                const px = snailGroup.position.x * mapScale + centerX;
-                const pz = snailGroup.position.z * mapScale + centerY;
-                ctx.save(); ctx.translate(px, pz); ctx.rotate(-snailGroup.rotation.y);
-                ctx.fillStyle = '#39ff14'; ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(-2.5, 3.5); ctx.lineTo(2.5, 3.5); ctx.closePath(); ctx.fill();
+                ctx.save();
+                ctx.translate(snailGroup.position.x * mapScale + cx, snailGroup.position.z * mapScale + cy);
+                ctx.rotate(-snailGroup.rotation.y);
+                ctx.fillStyle = '#39ff14';
+                ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(-2.5, 3.5); ctx.lineTo(2.5, 3.5); ctx.closePath();
+                ctx.fill();
                 ctx.restore();
             }
         }
 
-    
-        }
 function animate() {
             requestAnimationFrame(animate);
-            const delta = Math.min(clock.getDelta(), 0.1);
+            const delta = Math.min(clock.getDelta(), 0.05);
             if (isGameOver) {
                 renderer.render(scene, camera);
                 return;
             }
 
+            if (spawnGraceTimer > 0) spawnGraceTimer = Math.max(0, spawnGraceTimer - delta);
             const now = Date.now();
 
             if (swingAnimTimer > 0) {
@@ -1163,69 +1034,101 @@ function animate() {
                 const progress = Math.max(0, swingAnimTimer / 0.28);
                 if (swingArcMesh) swingArcMesh.material.opacity = progress * 0.85;
                 if (swingMeshGroup) swingMeshGroup.rotation.y = (1 - progress) * Math.PI * 0.8;
-                if (swingAnimTimer <= 0) {
-                    if (swingMeshGroup) swingMeshGroup.visible = false;
-                    if (idleMeshGroup) idleMeshGroup.visible = true;
+                if (swingAnimTimer <= 0 && swingMeshGroup && idleMeshGroup) {
+                    swingMeshGroup.visible = false;
+                    idleMeshGroup.visible = true;
                 }
             }
 
             if (isFrozen) {
                 freezeTimer -= delta * 1000;
-                if (freezeTimer <= 0) { isFrozen = false; document.getElementById('status-msg').style.display = 'none'; }
+                if (freezeTimer <= 0) {
+                    isFrozen = false;
+                    document.getElementById('status-msg').style.display = 'none';
+                }
             }
+
             if (!isFrozen && snailGroup) {
                 if (moveFlags.left) snailGroup.rotation.y += ROT_SPEED * delta;
                 if (moveFlags.right) snailGroup.rotation.y -= ROT_SPEED * delta;
-                let moveDir = 0;
-                if (moveFlags.up) moveDir += 1;
-                if (moveFlags.down) moveDir -= 1;
+                const moveDir = (moveFlags.up ? 1 : 0) - (moveFlags.down ? 1 : 0);
                 if (moveDir !== 0) {
-                    const moveDistance = moveDir * SPEED * delta;
-                    const nextX = snailGroup.position.x + Math.sin(snailGroup.rotation.y) * moveDistance;
-                    const nextZ = snailGroup.position.z + Math.cos(snailGroup.rotation.y) * moveDistance;
-                    if (!checkWallCollision({ x: nextX, z: snailGroup.position.z })) snailGroup.position.x = nextX;
-                    if (!checkWallCollision({ x: snailGroup.position.x, z: nextZ })) snailGroup.position.z = nextZ;
+                    const dist = moveDir * SPEED * delta;
+                    const nx = snailGroup.position.x + Math.sin(snailGroup.rotation.y) * dist;
+                    const nz = snailGroup.position.z + Math.cos(snailGroup.rotation.y) * dist;
+                    moveEntitySafely(snailGroup, nx, nz, 0, 0, 0, 0.35);
+                    recordPlayerRouteTile(snailGroup.position.x, snailGroup.position.z, 1.0);
                 }
             }
+
             if (bellGroup) {
                 bellGroup.rotation.y += 1.2 * delta;
-                const speedMult = 1 + (currentLevel - 1) * 0.06;
-                const nextBellX = bellGroup.position.x + bellVelocity.x * speedMult * delta;
-                const nextBellZ = bellGroup.position.z + bellVelocity.z * speedMult * delta;
-                if (checkWallCollision({ x: nextBellX, z: bellGroup.position.z })) bellVelocity.x *= -1; else bellGroup.position.x = nextBellX;
-                if (checkWallCollision({ x: bellGroup.position.x, z: nextBellZ })) bellVelocity.z *= -1; else bellGroup.position.z = nextBellZ;
-                if (!isFrozen && snailGroup && snailGroup.position.distanceTo(bellGroup.position) < 1.6) { isFrozen = true; freezeTimer = 2500; document.getElementById('status-msg').style.display = 'block'; }
+                const speedMult = 1 + (currentLevel - 1) * 0.05;
+                const nbx = bellGroup.position.x + bellVelocity.x * speedMult * delta;
+                const nbz = bellGroup.position.z + bellVelocity.z * speedMult * delta;
+                if (checkWallCollision({ x: nbx, z: bellGroup.position.z })) bellVelocity.x *= -1;
+                else bellGroup.position.x = nbx;
+                if (checkWallCollision({ x: bellGroup.position.x, z: nbz })) bellVelocity.z *= -1;
+                else bellGroup.position.z = nbz;
+
+                if (spawnGraceTimer <= 0 && !isFrozen && snailGroup && snailGroup.position.distanceTo(bellGroup.position) < 1.5) {
+                    isFrozen = true;
+                    freezeTimer = 2200;
+                    document.getElementById('status-msg').style.display = 'block';
+                }
             }
-            guards.forEach(guard => {
-                const distanceToPlayer = snailGroup ? guard.mesh.position.distanceTo(snailGroup.position) : Infinity;
-                let canSeePlayer = false;
-                if (snailGroup && distanceToPlayer < GUARD_SIGHT_RANGE) {
-                    canSeePlayer = checkLineOfSight(guard.mesh.position, snailGroup.position);
+
+            for (let i = 0; i < guards.length; i++) {
+                const guard = guards[i];
+                if (guard.stunTimer > 0) {
+                    guard.stunTimer = Math.max(0, guard.stunTimer - delta);
+                    continue;
                 }
 
-                guard.noiseCue = Math.max(0, guard.noiseCue - delta * 0.45);
-                const sightInput = canSeePlayer ? 1.0 : 0.0;
-                guard.alertScore = evaluateGuardBrain(guard, sightInput, guard.noiseCue);
-
-                if (canSeePlayer) { guard.state = 'CHASE'; guard.lostSightTimer = 0; }
-                else if (guard.state === 'CHASE') {
-                    guard.lostSightTimer += delta;
-                    if (guard.lostSightTimer > 2.0) {
-                        guard.state = 'PATROL';
-                        const curr = worldToGrid(guard.mesh.position.x, guard.mesh.position.z);
-                        guard.gridR = curr.r; guard.gridC = curr.c; pickNextPatrolTarget(guard);
+                const distToPlayer = snailGroup ? guard.mesh.position.distanceTo(snailGroup.position) : Infinity;
+                guard.sightCooldown -= delta;
+                if (guard.sightCooldown <= 0) {
+                    guard.sightCooldown = 0.12;
+                    guard.cachedSight = (spawnGraceTimer <= 0 && snailGroup && distToPlayer < GUARD_SIGHT_RANGE)
+                        ? checkLineOfSight(guard.mesh.position, snailGroup.position)
+                        : false;
+                    if (guard.cachedSight && snailGroup) {
+                        recordPlayerRouteTile(snailGroup.position.x, snailGroup.position.z, 2.5);
                     }
                 }
+
+                const pGrid = snailGroup ? worldToGrid(snailGroup.position.x, snailGroup.position.z) : { r: 0, c: 0 };
+                const routeMemoryInput = Math.min(1, getRouteHeatAt(pGrid.r, pGrid.c) / 10);
+
+                guard.noiseCue = Math.max(0, guard.noiseCue - delta * 0.45);
+                guard.alertScore = evaluateGuardBrain(guard, guard.cachedSight ? 1.0 : 0.0, guard.noiseCue, routeMemoryInput);
+
+                if (guard.cachedSight) {
+                    guard.state = 'CHASE';
+                    guard.lostSightTimer = 0;
+                } else if (guard.state === 'CHASE') {
+                    guard.lostSightTimer += delta;
+                    if (guard.lostSightTimer > 1.1) {
+                        guard.state = 'PATROL';
+                        const curr = worldToGrid(guard.mesh.position.x, guard.mesh.position.z);
+                        guard.gridR = curr.r;
+                        guard.gridC = curr.c;
+                        pickNextPatrolTarget(guard);
+                    }
+                }
+
                 if (guard.state === 'CHASE' && snailGroup) {
-                    const dir = new THREE.Vector3().subVectors(snailGroup.position, guard.mesh.position);
-                    dir.y = 0;
-                    if (dir.lengthSq() > 0.0001) dir.normalize();
-                    const nextX = guard.mesh.position.x + dir.x * GUARD_CHASE_SPEED * delta;
-                    const nextZ = guard.mesh.position.z + dir.z * GUARD_CHASE_SPEED * delta;
-                    if (!checkWallCollision({ x: nextX, z: guard.mesh.position.z }, 0.35)) guard.mesh.position.x = nextX;
-                    if (!checkWallCollision({ x: guard.mesh.position.x, z: nextZ }, 0.35)) guard.mesh.position.z = nextZ;
-                    guard.mesh.rotation.y = Math.atan2(dir.x, dir.z);
-                    if (now - guard.lastShot > 1400) { shootLaser(guard.mesh.position); guard.lastShot = now; }
+                    const dx = snailGroup.position.x - guard.mesh.position.x;
+                    const dz = snailGroup.position.z - guard.mesh.position.z;
+                    const len = Math.hypot(dx, dz);
+                    if (len > 0.001) {
+                        moveEntitySafely(guard.mesh, 0, 0, GUARD_CHASE_SPEED * delta, dx, dz, 0.35);
+                        guard.mesh.rotation.y = Math.atan2(dx, dz);
+                    }
+                    if (now - guard.lastShot > LASER_COOLDOWN_MS) {
+                        shootLaser(guard.mesh.position);
+                        guard.lastShot = now;
+                    }
                 } else if (guard.state === 'INVESTIGATE' && guard.investigatePos) {
                     const dx = guard.investigatePos.x - guard.mesh.position.x;
                     const dz = guard.investigatePos.z - guard.mesh.position.z;
@@ -1235,13 +1138,11 @@ function animate() {
                         guard.state = 'PATROL';
                         guard.investigatePos = null;
                         const curr = worldToGrid(guard.mesh.position.x, guard.mesh.position.z);
-                        guard.gridR = curr.r; guard.gridC = curr.c; pickNextPatrolTarget(guard);
+                        guard.gridR = curr.r;
+                        guard.gridC = curr.c;
+                        pickNextPatrolTarget(guard);
                     } else {
-                        const step = GUARD_INVESTIGATE_SPEED * delta;
-                        const nextX = guard.mesh.position.x + (dx / dist) * step;
-                        const nextZ = guard.mesh.position.z + (dz / dist) * step;
-                        if (!checkWallCollision({ x: nextX, z: guard.mesh.position.z }, 0.35)) guard.mesh.position.x = nextX;
-                        if (!checkWallCollision({ x: guard.mesh.position.x, z: nextZ }, 0.35)) guard.mesh.position.z = nextZ;
+                        moveEntitySafely(guard.mesh, 0, 0, Math.min(dist, GUARD_INVESTIGATE_SPEED * delta), dx, dz, 0.35);
                         guard.mesh.rotation.y = Math.atan2(dx, dz);
                     }
                 } else {
@@ -1249,53 +1150,79 @@ function animate() {
                     const dz = guard.targetPos.z - guard.mesh.position.z;
                     const dist = Math.hypot(dx, dz);
                     const step = GUARD_PATROL_SPEED * delta;
-                    if (dist <= step + 0.02) { guard.mesh.position.x = guard.targetPos.x; guard.mesh.position.z = guard.targetPos.z; guard.gridR = guard.nextR; guard.gridC = guard.nextC; pickNextPatrolTarget(guard); }
-                    else { guard.mesh.position.x += (dx / dist) * step; guard.mesh.position.z += (dz / dist) * step; }
+                    if (dist <= step + 0.02) {
+                        guard.mesh.position.x = guard.targetPos.x;
+                        guard.mesh.position.z = guard.targetPos.z;
+                        guard.gridR = guard.nextR;
+                        guard.gridC = guard.nextC;
+                        pickNextPatrolTarget(guard);
+                    } else {
+                        guard.mesh.position.x += (dx / dist) * step;
+                        guard.mesh.position.z += (dz / dist) * step;
+                    }
                 }
-                if (snailGroup && guard.mesh.position.distanceTo(snailGroup.position) < 1.1) endGame(false, "GOTCHA!");
-            });
+
+                if (spawnGraceTimer <= 0 && snailGroup && guard.mesh.position.distanceTo(snailGroup.position) < 1.0) {
+                    endGame(false, 'GOTCHA!');
+                    return;
+                }
+            }
+
             for (let i = projectiles.length - 1; i >= 0; i--) {
                 const proj = projectiles[i];
-                proj.mesh.position.addScaledVector(proj.dir, 18.0 * delta);
+                proj.mesh.position.addScaledVector(proj.dir, LASER_SPEED * delta);
                 proj.life -= delta * 60;
-                if (checkWallCollision(proj.mesh.position, 0.2) || proj.life <= 0) { scene.remove(proj.mesh); projectiles.splice(i, 1); continue; }
-                let hitDetected = false;
-                if (snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.7) hitDetected = true;
-                if (!hitDetected) {
-                    babies.forEach(baby => {
-                        if (baby.following && !baby.returnedHome) { if (proj.mesh.position.distanceTo(baby.mesh.position) < 0.5) hitDetected = true; }
-                    });
+                if (checkWallCollision(proj.mesh.position, 0.14) || proj.life <= 0) {
+                    scene.remove(proj.mesh);
+                    projectiles.splice(i, 1);
+                    continue;
                 }
-                if (hitDetected) { scene.remove(proj.mesh); projectiles.splice(i, 1); takeDamage(25); return; }
+                const hitPlayer = spawnGraceTimer <= 0 && snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.7;
+                const hitFollower = babies.some(b => b.following && !b.returnedHome && proj.mesh.position.distanceTo(b.mesh.position) < 0.55);
+                if (hitPlayer || hitFollower) {
+                    scene.remove(proj.mesh);
+                    projectiles.splice(i, 1);
+                    takeDamage(20);
+                    return;
+                }
             }
+
             if (snailGroup) {
-                const camDistance = 7.5;
-                const camHeight = 4.8;
-                const camX = snailGroup.position.x - Math.sin(snailGroup.rotation.y) * camDistance;
-                const camZ = snailGroup.position.z - Math.cos(snailGroup.rotation.y) * camDistance;
-                camera.position.set(camX, snailGroup.position.y + camHeight, camZ);
+                camera.position.set(
+                    snailGroup.position.x - Math.sin(snailGroup.rotation.y) * 7.5,
+                    snailGroup.position.y + 4.8,
+                    snailGroup.position.z - Math.cos(snailGroup.rotation.y) * 7.5
+                );
                 camera.lookAt(snailGroup.position.x, snailGroup.position.y + 0.8, snailGroup.position.z);
             }
-            let followers = babies.filter(b => b.following && !b.returnedHome);
+
+            const followers = babies.filter(b => b.following && !b.returnedHome);
             babies.forEach(baby => {
                 if (baby.returnedHome) return;
                 baby.mesh.rotation.y += 1.2 * delta;
                 if (!baby.following && snailGroup && snailGroup.position.distanceTo(baby.mesh.position) < 1.4) baby.following = true;
-                if (baby.following) {
-                    const followIdx = followers.indexOf(baby) + 1;
-                    const targetDistance = followIdx * 1.1;
-                    const targetX = snailGroup.position.x - Math.sin(snailGroup.rotation.y) * targetDistance;
-                    const targetZ = snailGroup.position.z - Math.cos(snailGroup.rotation.y) * targetDistance;
-                    const followSpeed = 6.0 * delta;
-                    baby.mesh.position.x += (targetX - baby.mesh.position.x) * followSpeed;
-                    baby.mesh.position.z += (targetZ - baby.mesh.position.z) * followSpeed;
+                if (baby.following && snailGroup) {
+                    const targetDist = (followers.indexOf(baby) + 1) * 1.1;
+                    const tx = snailGroup.position.x - Math.sin(snailGroup.rotation.y) * targetDist;
+                    const tz = snailGroup.position.z - Math.cos(snailGroup.rotation.y) * targetDist;
+                    baby.mesh.position.x += (tx - baby.mesh.position.x) * 6.0 * delta;
+                    baby.mesh.position.z += (tz - baby.mesh.position.z) * 6.0 * delta;
                     baby.mesh.position.y = 0.3;
-                    const distToBase = baby.mesh.position.distanceTo(homeBaseGroup.position);
-                    const playerAtBase = snailGroup && snailGroup.position.distanceTo(homeBaseGroup.position) < 2.2;
-                    if (distToBase < 1.8 || playerAtBase) { baby.following = false; baby.returnedHome = true; scene.remove(baby.mesh); homeCount++; document.getElementById('rescued-count').innerText = `${homeCount} / ${totalBabiesForLevel}`; }
+
+                    if (baby.mesh.position.distanceTo(homeBaseGroup.position) < 1.8 || snailGroup.position.distanceTo(homeBaseGroup.position) < 2.2) {
+                        baby.following = false;
+                        baby.returnedHome = true;
+                        scene.remove(baby.mesh);
+                        homeCount++;
+                        document.getElementById('rescued-count').innerText = `${homeCount} / ${totalBabiesForLevel}`;
+                    }
                 }
             });
-            if (homeCount === totalBabiesForLevel && snailGroup && snailGroup.position.distanceTo(homeBaseGroup.position) < 2.0) endGame(true);
+
+            if (homeCount === totalBabiesForLevel && snailGroup && snailGroup.position.distanceTo(homeBaseGroup.position) < 2.0) {
+                endGame(true);
+            }
+
             updateBrainInspector();
             updateGPS();
             renderer.render(scene, camera);
@@ -1309,7 +1236,6 @@ function animate() {
             if (currentLevel < MAX_SINGLE_FILE_LEVEL) {
                 loadLevel(currentLevel + 1, false);
             } else {
-                // Jump straight from Level 10 into Levels 11–20 and carry over health
                 window.location.href = `${NEXT_FILE_URL}?health=${playerHealth}`;
             }
         }
@@ -1325,19 +1251,24 @@ function animate() {
 
             if (isWin) {
                 const isFinalSector = currentLevel >= MAX_SINGLE_FILE_LEVEL;
-                title.innerText = isFinalSector ? "SECTOR 10 CLEARED!" : `LEVEL ${currentLevel} COMPLETE!`;
-                title.style.color = "#00ffcc";
+                title.innerText = isFinalSector ? 'SECTOR 10 CLEARED!' : `LEVEL ${currentLevel} COMPLETE!`;
+                title.style.color = '#00ffcc';
                 msg.innerText = isFinalSector
-                    ? "You beat Levels 1–10! Ready to jump into Levels 11–20 (Trapdoors & Slip Floors)."
+                    ? 'You beat Levels 1–10! Ready to jump into Levels 11–20 (Trapdoors & Slip Floors).'
                     : `All ${totalBabiesForLevel} baby Stellapods returned! Advancing to Level ${currentLevel + 1}.`;
-                actionBtn.innerText = isFinalSector ? "JUMP TO LEVEL 11–20" : `START LEVEL ${currentLevel + 1}`;
+                actionBtn.innerText = isFinalSector ? 'JUMP TO LEVEL 11–20' : `START LEVEL ${currentLevel + 1}`;
 
-                let stars = 1; if (playerHealth >= 80) stars = 3; else if (playerHealth >= 40) stars = 2;
-                let starHTML = '';
-                for (let i = 0; i < 3; i++) { if (i < stars) starHTML += '<span class="star-gold">★</span> '; else starHTML += '<span>★</span> '; }
-                starContainer.innerHTML = starHTML; starContainer.style.display = 'block';
+                const stars = playerHealth >= 80 ? 3 : (playerHealth >= 40 ? 2 : 1);
+                starContainer.innerHTML = Array.from({ length: 3 }, (_, i) =>
+                    i < stars ? '<span class="star-gold">★</span>' : '<span>★</span>'
+                ).join(' ');
+                starContainer.style.display = 'block';
             } else {
-                title.innerText = customMsg || "CAUGHT BY GUARD!"; title.style.color = "#ff007f"; msg.innerText = "A guard spotted and blasted you!"; actionBtn.innerText = "RETRY LEVEL"; starContainer.style.display = 'none';
+                title.innerText = customMsg || 'CAUGHT BY GUARD!';
+                title.style.color = '#ff007f';
+                msg.innerText = 'A guard spotted and blasted you!';
+                actionBtn.innerText = 'RETRY LEVEL';
+                starContainer.style.display = 'none';
             }
             modal.style.display = 'flex';
         }
@@ -1352,4 +1283,3 @@ function animate() {
     </script>
 </body>
 </html>
-  
