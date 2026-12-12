@@ -316,14 +316,8 @@
         const homeBasePos = gridToWorld(13, 1);
 
         const tempPlayerBox = new THREE.Box3();
-        const tempSegment = new THREE.Line3();
-        const tempClosest = new THREE.Vector3();
         const tempG = new THREE.Vector3();
         const tempP = new THREE.Vector3();
-        const tempGL = new THREE.Vector3();
-        const tempPL = new THREE.Vector3();
-        const tempGR = new THREE.Vector3();
-        const tempPR = new THREE.Vector3();
         const tempDir = new THREE.Vector3();
         const raycaster = new THREE.Raycaster();
         const gltfLoader = new THREE.GLTFLoader();
@@ -496,7 +490,7 @@
             loadLevel(1, true);
             updateRouteLearnedUI();
 
-     bindDPad();
+            bindDPad();
             bindSwingAction();
             window.addEventListener('resize', onWindowResize);
             requestAnimationFrame(animate);
@@ -674,7 +668,7 @@
                 babies.push({ id: idx, mesh: babyGroup, following: false, returnedHome: false });
             }
         }
-        // Weighted patrol selection biased toward tiles you frequently travel or get spotted in
+
         function pickNextPatrolTarget(guard) {
             const dirs = [
                 { dr: -1, dc: 0, rot: Math.PI },
@@ -742,7 +736,7 @@
                 alertScore: 0,
                 noiseCue: 0,
                 stunTimer: 0,
-                sightCooldown: Math.random() * 0.12,
+                sightCooldown: 0,
                 cachedSight: false,
                 investigatePos: null,
                 mesh: guardGroup,
@@ -778,42 +772,25 @@
             if (idx !== -1) guards[idx] = freshGuard;
         }
 
-        function segmentIntersectsAnyWall(pStart, pEnd) {
-            tempSegment.set(pStart, pEnd);
-            for (let i = 0; i < walls.length; i++) {
-                if (walls[i].intersectLine(tempSegment, tempClosest) !== null) return true;
-            }
-            return false;
-        }
-
+        // Direct ray check against wall meshes (avoids false wall blocks near corners)
         function checkLineOfSight(guardPos, playerPos) {
-            const eyeY = 1.1;
+            const dx = playerPos.x - guardPos.x;
+            const dz = playerPos.z - guardPos.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 0.01) return true;
+            if (dist <= 3.6) return true;
+
+            const eyeY = 1.05;
             tempG.set(guardPos.x, eyeY, guardPos.z);
             tempP.set(playerPos.x, eyeY, playerPos.z);
-
-            if (segmentIntersectsAnyWall(tempG, tempP)) return false;
-
-            const dx = tempP.x - tempG.x;
-            const dz = tempP.z - tempG.z;
-            const len = Math.hypot(dx, dz);
-            if (len > 0.001) {
-                const perpX = (-dz / len) * 0.25;
-                const perpZ = (dx / len) * 0.25;
-                tempGL.set(tempG.x + perpX, eyeY, tempG.z + perpZ);
-                tempPL.set(tempP.x + perpX, eyeY, tempP.z + perpZ);
-                tempGR.set(tempG.x - perpX, eyeY, tempG.z - perpZ);
-                tempPR.set(tempP.x - perpX, eyeY, tempP.z - perpZ);
-                if (segmentIntersectsAnyWall(tempGL, tempPL) && segmentIntersectsAnyWall(tempGR, tempPR)) {
-                    return false;
-                }
-            }
-
             tempDir.subVectors(tempP, tempG).normalize();
+
             raycaster.set(tempG, tempDir);
-            raycaster.far = tempG.distanceTo(tempP);
+            raycaster.far = Math.max(0.1, dist - 0.35);
             return raycaster.intersectObjects(wallMeshes, false).length === 0;
         }
-           function flashBadge(id) {
+
+        function flashBadge(id) {
             const el = document.getElementById(id);
             el.style.display = 'block';
             setTimeout(() => { el.style.display = 'none'; }, 1400);
@@ -919,20 +896,20 @@
 
             const boltGroup = new THREE.Group();
             const core = new THREE.Mesh(
-                new THREE.SphereGeometry(0.22, 8, 8),
+                new THREE.SphereGeometry(0.24, 8, 8),
                 new THREE.MeshBasicMaterial({ color: 0xffffff })
             );
             const halo = new THREE.Mesh(
-                new THREE.SphereGeometry(0.36, 8, 8),
-                new THREE.MeshBasicMaterial({ color: 0xff0055, transparent: true, opacity: 0.75 })
+                new THREE.SphereGeometry(0.38, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xff0055, transparent: true, opacity: 0.8 })
             );
             boltGroup.add(core);
             boltGroup.add(halo);
 
             boltGroup.position.set(
-                guardPos.x + dir.x * 0.75,
+                guardPos.x + dir.x * 0.65,
                 0.95,
-                guardPos.z + dir.z * 0.75
+                guardPos.z + dir.z * 0.65
             );
             scene.add(boltGroup);
             projectiles.push({ mesh: boltGroup, dir, life: 140 });
@@ -1018,7 +995,7 @@
             }
         }
 
-function animate() {
+        function animate() {
             requestAnimationFrame(animate);
             const delta = Math.min(clock.getDelta(), 0.05);
             if (isGameOver) {
@@ -1088,7 +1065,7 @@ function animate() {
                 const distToPlayer = snailGroup ? guard.mesh.position.distanceTo(snailGroup.position) : Infinity;
                 guard.sightCooldown -= delta;
                 if (guard.sightCooldown <= 0) {
-                    guard.sightCooldown = 0.12;
+                    guard.sightCooldown = 0.1;
                     guard.cachedSight = (spawnGraceTimer <= 0 && snailGroup && distToPlayer < GUARD_SIGHT_RANGE)
                         ? checkLineOfSight(guard.mesh.position, snailGroup.position)
                         : false;
@@ -1108,7 +1085,7 @@ function animate() {
                     guard.lostSightTimer = 0;
                 } else if (guard.state === 'CHASE') {
                     guard.lostSightTimer += delta;
-                    if (guard.lostSightTimer > 1.1) {
+                    if (guard.lostSightTimer > 1.2) {
                         guard.state = 'PATROL';
                         const curr = worldToGrid(guard.mesh.position.x, guard.mesh.position.z);
                         guard.gridR = curr.r;
@@ -1125,7 +1102,7 @@ function animate() {
                         moveEntitySafely(guard.mesh, 0, 0, GUARD_CHASE_SPEED * delta, dx, dz, 0.35);
                         guard.mesh.rotation.y = Math.atan2(dx, dz);
                     }
-                    if (now - guard.lastShot > LASER_COOLDOWN_MS) {
+                    if (distToPlayer <= GUARD_SIGHT_RANGE && now - guard.lastShot > LASER_COOLDOWN_MS) {
                         shootLaser(guard.mesh.position);
                         guard.lastShot = now;
                     }
@@ -1172,12 +1149,12 @@ function animate() {
                 const proj = projectiles[i];
                 proj.mesh.position.addScaledVector(proj.dir, LASER_SPEED * delta);
                 proj.life -= delta * 60;
-                if (checkWallCollision(proj.mesh.position, 0.14) || proj.life <= 0) {
+                if (checkWallCollision(proj.mesh.position, 0.12) || proj.life <= 0) {
                     scene.remove(proj.mesh);
                     projectiles.splice(i, 1);
                     continue;
                 }
-                const hitPlayer = spawnGraceTimer <= 0 && snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.7;
+                const hitPlayer = spawnGraceTimer <= 0 && snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.75;
                 const hitFollower = babies.some(b => b.following && !b.returnedHome && proj.mesh.position.distanceTo(b.mesh.position) < 0.55);
                 if (hitPlayer || hitFollower) {
                     scene.remove(proj.mesh);
