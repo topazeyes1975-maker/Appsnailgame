@@ -37,9 +37,9 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
-            max-width: 255px;
+            max-width: 245px;
         }
-        #title { font-weight: bold; font-size: 15px; color: #00ffcc; }
+        #title { font-weight: bold; font-size: 15px; color: #ff5ca8; }
         #health-bar-container {
             width: 145px;
             height: 12px;
@@ -50,8 +50,7 @@
         }
         #health-bar-fill { width: 100%; height: 100%; background: #00ffcc; transition: width 0.2s ease, background-color 0.2s ease; }
         #status-msg { color: #ffea00; font-weight: bold; display: none; }
-        #slide-msg { color: #38bdf8; font-weight: bold; font-size: 12px; display: none; }
-        #trap-msg { color: #fb923c; font-weight: bold; font-size: 12px; display: none; }
+        #hazard-msg { color: #ff8844; font-weight: bold; font-size: 12px; display: none; }
         #distract-msg { color: #00f2ff; font-weight: bold; font-size: 12px; display: none; }
         #hit-feedback-msg { color: #ff5ca8; font-weight: bold; font-size: 12px; display: none; }
         .hud-btn {
@@ -72,15 +71,15 @@
             font-size: 11px;
             line-height: 1.35;
             color: #b8f5ff;
-            max-height: 140px;
+            max-height: 150px;
             overflow-y: auto;
         }
         #gps-container {
             position: relative;
-            width: 115px;
-            height: 115px;
+            width: 110px;
+            height: 110px;
             background: rgba(5, 15, 25, 0.9);
-            border: 2px solid #00ffcc;
+            border: 2px solid #ff5ca8;
             border-radius: 50%;
             overflow: hidden;
             pointer-events: auto;
@@ -94,7 +93,7 @@
             text-align: center;
             font-size: 8px;
             font-weight: bold;
-            color: #00ffcc;
+            color: #ff5ca8;
             letter-spacing: 1px;
         }
         .stat-value { font-weight: bold; color: #ff007f; }
@@ -187,13 +186,13 @@
         <div id="top-hud">
             <div class="hud-panel">
                 <div id="title">STELLAPODS - LEVEL 11 / 20</div>
-                <div id="level-subtitle" style="font-size:11px; color:#8ef9ff;">One-Way Trapdoors &amp; Slip Slides</div>
+                <div id="level-subtitle" style="font-size:11px; color:#8ef9ff;">Trapdoors & Slip Floors • Sector 11</div>
                 <div>Health:</div>
                 <div id="health-bar-container"><div id="health-bar-fill"></div></div>
                 <div>Babies Rescued: <span id="rescued-count" class="stat-value">0 / 4</span></div>
+                <div>Route Learned: <span id="route-learned-pct" style="font-weight:bold; color:#00ffcc;">0%</span></div>
                 <div id="status-msg">FROZEN BY LIBERTY BELL!</div>
-                <div id="slide-msg">SLIDE BOOST!</div>
-                <div id="trap-msg">TRAPDOOR SNAPPED SHUT!</div>
+                <div id="hazard-msg">TRAPDOOR SNARE!</div>
                 <div id="distract-msg">CLANG! GUARDS LURED!</div>
                 <div id="hit-feedback-msg">1-HIT KO! GUARD RESET TO LVL 1!</div>
                 <button class="hud-btn" id="btn-toggle-brain" onclick="toggleBrainInspector()">NEURAL SCAN: OFF</button>
@@ -201,8 +200,8 @@
             </div>
 
             <div id="gps-container">
-                <canvas id="gps-canvas" width="115" height="115"></canvas>
-                <div id="gps-label">GPS RADAR</div>
+                <canvas id="gps-canvas" width="110" height="110"></canvas>
+                <div id="gps-label">SECTOR 11–20</div>
             </div>
         </div>
 
@@ -222,16 +221,17 @@
     </div>
 
     <div id="game-over-modal">
-        <h2 id="modal-title" style="margin:0; color:#00ffcc;">SECTOR COMPLETE!</h2>
+        <h2 id="modal-title" style="margin:0; color:#00ffcc;">SECTOR CLEARED!</h2>
         <div id="star-container" class="star-rating">★ ★ ★</div>
         <p id="modal-msg">You safely returned all baby Stellapods to the mothership!</p>
         <button id="btn-action" onclick="handleModalAction()">NEXT LEVEL</button>
     </div>
 
     <script>
-        const MIN_LEVEL = 11;
-        const MAX_LEVEL = 20;
-        const START_FILE_URL = 'index.html';
+        const MIN_SECTOR_LEVEL = 11;
+        const MAX_SECTOR_LEVEL = 20;
+        const FIRST_FILE_URL = 'index.html';
+        const ROUTE_STORAGE_KEY = 'stellapods_route_heat_v1';
 
         const ASSETS = {
             wallTex: '1787589407750~2.jpg',
@@ -247,99 +247,75 @@
         const CELL_SIZE = 2.8;
         const gridOffset = (MAZE_SIZE * CELL_SIZE) / 2 - CELL_SIZE / 2;
 
-        const BASE_SPEED = 8.4;
-        const SLIDE_BOOST_SPEED = 16.5;
-        const SLIDE_DRAG_SPEED = 3.2;
-        const GUARD_PATROL_SPEED = 2.2;
-        const GUARD_CHASE_SPEED = 3.9;
-        const GUARD_INVESTIGATE_SPEED = 3.6;
+        const SPEED = 8.4;
+        const GUARD_PATROL_SPEED = 3.2;
+        const GUARD_CHASE_SPEED = 5.6;
+        const GUARD_INVESTIGATE_SPEED = 4.6;
         const ROT_SPEED = 2.6;
-        const GUARD_SIGHT_RANGE = 16.5;
+        const GUARD_SIGHT_RANGE = 18.5;
+        const LASER_COOLDOWN_MS = 1080;
+        const LASER_SPEED = 16.0;
         const SWING_HIT_RANGE = 3.4;
         const SWING_HEAR_RANGE = 12.5;
         const SWING_COOLDOWN_MS = 450;
-        const SPAWN_GRACE_SECONDS = 2.0;
+        const SPAWN_GRACE_SECONDS = 1.6;
 
-        const BASE_MAZE_11_20 = [
+        const BASE_MAZE = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
-            [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
-            [1,0,0,0,1,0,0,0,0,0,1,0,1,0,1],
-            [1,1,1,0,1,1,1,0,1,0,1,0,0,0,1],
-            [1,0,0,0,0,0,0,0,1,0,0,0,1,0,1],
-            [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
             [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
-            [1,0,1,0,1,1,1,0,1,0,1,1,1,0,1],
-            [1,0,1,0,0,0,0,0,1,0,0,0,0,0,1],
-            [1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
-            [1,0,0,0,0,0,1,0,0,0,0,0,1,0,1],
-            [1,0,1,1,1,0,1,1,1,0,1,0,1,0,1],
-            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,1,0,1,0,0,0,1,0,1],
+            [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+            [1,1,1,0,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,1,0,0,0,1,0,1,0,0,0,1,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ];
 
-        const DIR_VECS = {
-            N: { x: 0, z: -1 },
-            S: { x: 0, z: 1 },
-            E: { x: 1, z: 0 },
-            W: { x: -1, z: 0 }
+        const SECTOR_WALL_TOGGLES = {
+            11: [{ r: 3, c: 7, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 9, c: 7, val: 0 }],
+            12: [{ r: 1, c: 9, val: 1 }, { r: 3, c: 3, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 11, c: 9, val: 1 }],
+            13: [{ r: 3, c: 11, val: 0 }, { r: 5, c: 3, val: 1 }, { r: 7, c: 9, val: 0 }, { r: 11, c: 5, val: 0 }],
+            14: [{ r: 1, c: 5, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 9, c: 3, val: 0 }, { r: 9, c: 11, val: 0 }],
+            15: [{ r: 5, c: 7, val: 1 }, { r: 7, c: 3, val: 0 }, { r: 7, c: 11, val: 0 }, { r: 11, c: 7, val: 1 }],
+            16: [{ r: 1, c: 7, val: 1 }, { r: 3, c: 5, val: 0 }, { r: 7, c: 7, val: 1 }, { r: 11, c: 11, val: 0 }],
+            17: [{ r: 3, c: 3, val: 0 }, { r: 5, c: 9, val: 1 }, { r: 9, c: 7, val: 0 }, { r: 11, c: 3, val: 0 }],
+            18: [{ r: 1, c: 11, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 7, c: 5, val: 0 }, { r: 7, c: 9, val: 0 }],
+            19: [{ r: 3, c: 5, val: 0 }, { r: 5, c: 7, val: 1 }, { r: 9, c: 5, val: 0 }, { r: 11, c: 9, val: 1 }],
+            20: [{ r: 1, c: 9, val: 1 }, { r: 3, c: 7, val: 0 }, { r: 7, c: 3, val: 0 }, { r: 7, c: 11, val: 0 }, { r: 11, c: 7, val: 1 }]
         };
 
-        const TRAPDOOR_PRESETS = [
-            [
-                { r: 3, c: 3, oneWayEntry: 'W', safeEntry: 'N' },
-                { r: 7, c: 9, oneWayEntry: 'E', safeEntry: 'S' }
-            ],
-            [
-                { r: 5, c: 3, oneWayEntry: 'N', safeEntry: 'E' },
-                { r: 9, c: 9, oneWayEntry: 'S', safeEntry: 'W' }
-            ],
-            [
-                { r: 3, c: 9, oneWayEntry: 'E', safeEntry: 'N' },
-                { r: 7, c: 3, oneWayEntry: 'W', safeEntry: 'S' },
-                { r: 11, c: 9, oneWayEntry: 'S', safeEntry: 'E' }
-            ]
+        const TRAPDOOR_POOL = [
+            { r: 5, c: 5 }, { r: 5, c: 9 }, { r: 9, c: 5 },
+            { r: 9, c: 9 }, { r: 1, c: 7 }, { r: 11, c: 7 }
         ];
 
-        const SLIDE_PRESETS = [
-            [
-                { r: 5, c: 5, dir: 'E' }, { r: 5, c: 6, dir: 'E' },
-                { r: 9, c: 5, dir: 'W' }, { r: 9, c: 4, dir: 'W' }
-            ],
-            [
-                { r: 3, c: 5, dir: 'S' }, { r: 4, c: 5, dir: 'S' },
-                { r: 9, c: 7, dir: 'N' }, { r: 8, c: 7, dir: 'N' }
-            ],
-            [
-                { r: 1, c: 7, dir: 'E' }, { r: 1, c: 8, dir: 'E' },
-                { r: 7, c: 5, dir: 'W' }, { r: 7, c: 4, dir: 'W' },
-                { r: 11, c: 7, dir: 'S' }
-            ]
+        const SLIP_TILE_POOL = [
+            { r: 5, c: 3 }, { r: 5, c: 7 }, { r: 7, c: 7 },
+            { r: 9, c: 7 }, { r: 13, c: 8 }, { r: 1, c: 5 }
         ];
 
-        function getTrapdoorsForLevel(lvl) {
-            const preset = TRAPDOOR_PRESETS[(lvl - MIN_LEVEL) % TRAPDOOR_PRESETS.length];
-            return preset.map(td => ({ ...td, closed: false, wasInside: false, mesh: null, flapMesh: null }));
-        }
+        let mazeGrid = BASE_MAZE.map(row => [...row]);
+        let routeHeat = loadRouteHeat();
+        let lastRecordedTile = { r: -1, c: -1 };
 
-        function getSlidesForLevel(lvl) {
-            const preset = SLIDE_PRESETS[(lvl - MIN_LEVEL) % SLIDE_PRESETS.length];
-            return preset.map(sl => ({ ...sl, vec: DIR_VECS[sl.dir], mesh: null }));
-        }
-
-        let mazeGrid = BASE_MAZE_11_20.map(row => [...row]);
-        let trapdoors = [];
-        let slides = [];
-
-        let currentLevel = MIN_LEVEL;
+        let currentLevel = MIN_SECTOR_LEVEL;
         let scene, camera, renderer, clock;
         let snailGroup, idleMeshGroup, swingMeshGroup, swingArcMesh, bellGroup, homeBaseGroup;
-        let bellVelocity = { x: 2.7, z: 2.1 };
+        let bellVelocity = { x: 3.3, z: 2.5 };
         let isFrozen = false, freezeTimer = 0;
+        let trapCooldown = 0;
+        let slideVel = { x: 0, z: 0 };
         let spawnGraceTimer = SPAWN_GRACE_SECONDS;
         let homeCount = 0;
         let totalBabiesForLevel = 4;
-        let playerHealth = 100;
+        let playerHealth = getInitialHealthFromQuery();
         let isGameOver = false;
         let levelWon = false;
 
@@ -347,81 +323,127 @@
         let swingAnimTimer = 0;
         let brainInspectorOpen = false;
         let guardCounter = 0;
-        let currentSlideState = 'NONE';
 
         let moveFlags = { up: false, down: false, left: false, right: false };
         let babies = [], guards = [], projectiles = [], walls = [], wallMeshes = [], levelProps = [];
+        let trapdoors = [], slipTiles = [];
         const modelCache = {};
 
         const homeBasePos = gridToWorld(13, 1);
 
-        // Scratch objects reused every frame to avoid GC freezes on mobile
         const tempPlayerBox = new THREE.Box3();
-        const tempSegment = new THREE.Line3();
-        const tempClosest = new THREE.Vector3();
         const tempG = new THREE.Vector3();
         const tempP = new THREE.Vector3();
-        const tempGL = new THREE.Vector3();
-        const tempPL = new THREE.Vector3();
-        const tempGR = new THREE.Vector3();
-        const tempPR = new THREE.Vector3();
         const tempDir = new THREE.Vector3();
         const raycaster = new THREE.Raycaster();
         const gltfLoader = new THREE.GLTFLoader();
         const textureLoader = new THREE.TextureLoader();
+
+        function getInitialHealthFromQuery() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const h = parseInt(params.get('health'), 10);
+                if (!Number.isNaN(h) && h > 0 && h <= 100) return h;
+            } catch (_) {}
+            return 100;
+        }
+
+        function createEmptyHeatGrid() {
+            return Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(0));
+        }
+
+        function loadRouteHeat() {
+            try {
+                const raw = localStorage.getItem(ROUTE_STORAGE_KEY);
+                if (!raw) return createEmptyHeatGrid();
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length === MAZE_SIZE) return parsed;
+            } catch (_) {}
+            return createEmptyHeatGrid();
+        }
+
+        function saveRouteHeat() {
+            try {
+                localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(routeHeat));
+            } catch (_) {}
+        }
+
+        function recordPlayerRouteTile(x, z, spottedWeight = 1.0) {
+            const g = worldToGrid(x, z);
+            if (!isOpenTile(g.r, g.c)) return;
+            if (g.r === lastRecordedTile.r && g.c === lastRecordedTile.c && spottedWeight <= 1.0) return;
+            lastRecordedTile = { r: g.r, c: g.c };
+            routeHeat[g.r][g.c] = Math.min(25, (routeHeat[g.r][g.c] || 0) + spottedWeight);
+            updateRouteLearnedUI();
+            saveRouteHeat();
+        }
+
+        function getRouteHeatAt(r, c) {
+            if (r < 0 || r >= MAZE_SIZE || c < 0 || c >= MAZE_SIZE) return 0;
+            return routeHeat[r][c] || 0;
+        }
+
+        function getLearnedPercent() {
+            let totalHeat = 0;
+            for (let r = 0; r < MAZE_SIZE; r++) {
+                for (let c = 0; c < MAZE_SIZE; c++) {
+                    totalHeat += Math.min(10, routeHeat[r][c] || 0);
+                }
+            }
+            return Math.min(100, Math.round((totalHeat / 120) * 100));
+        }
+
+        function updateRouteLearnedUI() {
+            const el = document.getElementById('route-learned-pct');
+            if (el) el.innerText = `${getLearnedPercent()}%`;
+        }
 
         function sigmoid(z) {
             return 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
         }
 
         function createGuardBrain(rankLevel = 1) {
-            if (rankLevel >= 3) {
-                return {
-                    rankLabel: 'LVL 3+ EDUCATED',
-                    W1: [[1.8, -1.6, 1.4, -1.5, 1.2, -1.2, 0.9, -0.9], [-1.6, 1.8, -1.4, 1.5, 1.1, -1.1, 0.8, -0.8]],
-                    b1: [-0.4, -0.4, 0.3, 0.3, -0.8, -0.8, -0.5, -0.5],
-                    W2: [[1.5], [1.5], [-1.3], [-1.3], [1.4], [1.4], [0.7], [0.7]],
-                    b2: [-0.9]
-                };
-            }
-            if (rankLevel === 2) {
-                return {
-                    rankLabel: 'LVL 2 PARANOID',
-                    W1: [[1.7, 1.5, 1.3, 1.2, 0.9, 1.1, 0.8, 1.0], [1.4, 1.6, 1.2, 1.4, 1.0, 0.9, 1.1, 0.8]],
-                    b1: [0.6, 0.5, 0.4, 0.5, 0.3, 0.4, 0.3, 0.4],
-                    W2: [[1.1], [1.1], [0.9], [1.0], [0.8], [0.9], [0.8], [0.9]],
-                    b2: [0.55]
-                };
-            }
+            const learnBoost = Math.min(1.0, rankLevel * 0.28);
             return {
-                rankLabel: 'LVL 1 NEWBIE',
-                W1: [[0.35, -0.25, 0.2, 0.15, -0.15, 0.25, 0.1, -0.2], [-0.2, 0.3, 0.15, -0.25, 0.2, -0.1, 0.25, 0.1]],
-                b1: [-0.2, -0.15, 0.0, -0.1, 0.05, -0.05, 0.0, -0.1],
-                W2: [[0.4], [0.35], [0.25], [-0.2], [0.3], [0.2], [0.15], [-0.15]],
-                b2: [-0.45]
+                rankLabel: rankLevel >= 3 ? 'LVL 3+ ADAPTIVE' : (rankLevel === 2 ? 'LVL 2 TRACKER' : 'LVL 1 LEARNER'),
+                learnBoost,
+                W1: [[1.8, -1.6, 1.4, -1.5, 1.2, -1.2, 0.9, -0.9], [-1.6, 1.8, -1.4, 1.5, 1.1, -1.1, 0.8, -0.8]],
+                b1: [-0.4, -0.4, 0.3, 0.3, -0.8, -0.8, -0.5, -0.5],
+                W2: [[1.5], [1.5], [-1.3], [-1.3], [1.4], [1.4], [0.7], [0.7]],
+                b2: [-0.9]
             };
         }
 
-        function evaluateGuardBrain(guard, sightInput, noiseInput) {
+        function evaluateGuardBrain(guard, sightInput, noiseInput, routeMemoryInput = 0) {
             const brain = guard.brain;
-            let outSum = brain.b2[0];
+            let outSum = brain.b2[0] + routeMemoryInput * (0.45 + brain.learnBoost);
             for (let j = 0; j < 8; j++) {
-                const h = Math.tanh(sightInput * brain.W1[0][j] + noiseInput * brain.W1[1][j] + brain.b1[j]);
+                const h = Math.tanh(
+                    sightInput * brain.W1[0][j] +
+                    (noiseInput + routeMemoryInput * 0.5) * brain.W1[1][j] +
+                    brain.b1[j]
+                );
                 outSum += h * brain.W2[j][0];
             }
             return sigmoid(outSum);
         }
 
         function getLevelConfig(lvl) {
-            const babyCount = 4 + (lvl - MIN_LEVEL);
-            const totalGuards = Math.min(6, 4 + Math.floor((lvl - MIN_LEVEL) / 3));
+            const offset = lvl - MIN_SECTOR_LEVEL;
+            const totalGuards = Math.min(6, 4 + Math.floor(offset / 3));
             const ranks = [];
             for (let i = 0; i < totalGuards; i++) {
-                if (i === totalGuards - 1) ranks.push(1);
+                if (i === totalGuards - 1 && lvl < 18) ranks.push(1);
                 else if (i % 2 === 0) ranks.push(3);
                 else ranks.push(2);
             }
-            return { ranks, babyCount, subtitle: `Trapdoors + Slip Floors • ${babyCount} Babies` };
+            const babyCount = Math.min(6, 4 + Math.floor(offset / 4));
+            const trapCount = Math.min(5, 2 + Math.floor(offset / 3));
+            const slipCount = Math.min(5, 2 + Math.floor(offset / 3));
+            const subtitle = lvl < 20
+                ? `Trapdoors (${trapCount}) • Slip Tiles (${slipCount}) • Sector ${lvl}`
+                : 'FINAL SECTOR (20/20) • Elite Adaptive Guard Squad';
+            return { ranks, babyCount, trapCount, slipCount, subtitle };
         }
 
         function gridToWorld(r, c) {
@@ -434,25 +456,16 @@
             return { r: Math.max(0, Math.min(MAZE_SIZE - 1, r)), c: Math.max(0, Math.min(MAZE_SIZE - 1, c)) };
         }
 
-        function isClosedTrapdoorTile(r, c) {
-            return trapdoors.some(td => td.closed && td.r === r && td.c === c);
-        }
-
         function isOpenTile(r, c) {
-            return r >= 0 && r < MAZE_SIZE && c >= 0 && c < MAZE_SIZE && mazeGrid[r][c] === 0 && !isClosedTrapdoorTile(r, c);
+            return r >= 0 && r < MAZE_SIZE && c >= 0 && c < MAZE_SIZE && mazeGrid[r][c] === 0;
         }
 
-        function getTileZoneAtWorld(list, x, z, radiusFactor) {
-            const g = worldToGrid(x, z);
-            const center = gridToWorld(g.r, g.c);
-            const limit = CELL_SIZE * radiusFactor;
-            if (Math.abs(x - center.x) > limit || Math.abs(z - center.z) > limit) return null;
-            return list.find(item => item.r === g.r && item.c === g.c) || null;
-        }
-
-        function getDominantMoveDirName(dx, dz) {
-            if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? 'E' : 'W';
-            return dz >= 0 ? 'S' : 'N';
+        function buildMazeGridForLevel(lvl) {
+            mazeGrid = BASE_MAZE.map(row => [...row]);
+            (SECTOR_WALL_TOGGLES[lvl] || []).forEach(t => {
+                if ((t.r === 13 && t.c === 1) || (t.r === 12 && t.c === 1)) return;
+                mazeGrid[t.r][t.c] = t.val;
+            });
         }
 
         function loadCachedModel(url, scale, onReady) {
@@ -473,8 +486,8 @@
         function init() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x070718);
-            scene.fog = new THREE.FogExp2(0x070718, 0.02);
+            scene.background = new THREE.Color(0x0c0718);
+            scene.fog = new THREE.FogExp2(0x0c0718, 0.02);
 
             clock = new THREE.Clock();
             camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -488,23 +501,16 @@
             });
             container.appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 1.25));
-            const dirLight = new THREE.DirectionalLight(0x00ffff, 1.0);
+            scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+            const dirLight = new THREE.DirectionalLight(0xff66cc, 1.0);
             dirLight.position.set(20, 40, 20);
             scene.add(dirLight);
 
             createPlayer();
             spawnHomeBase();
             spawnLibertyBell();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const carriedHealth = parseInt(urlParams.get('health'), 10);
-            if (!isNaN(carriedHealth) && carriedHealth > 0) {
-                playerHealth = Math.min(100, carriedHealth);
-                loadLevel(MIN_LEVEL, false);
-            } else {
-                loadLevel(MIN_LEVEL, true);
-            }
+            loadLevel(MIN_SECTOR_LEVEL, false);
+            updateRouteLearnedUI();
 
             bindDPad();
             bindSwingAction();
@@ -516,21 +522,20 @@
             [
                 ...wallMeshes,
                 ...levelProps,
-                ...trapdoors.map(td => td.mesh).filter(Boolean),
-                ...slides.map(sl => sl.mesh).filter(Boolean),
                 ...babies.map(b => b.mesh),
                 ...guards.map(g => g.mesh),
-                ...projectiles.map(p => p.mesh)
+                ...projectiles.map(p => p.mesh),
+                ...trapdoors.map(t => t.mesh),
+                ...slipTiles.map(s => s.mesh)
             ].forEach(obj => scene.remove(obj));
-
             wallMeshes = [];
             walls = [];
             levelProps = [];
-            trapdoors = [];
-            slides = [];
             babies = [];
             guards = [];
             projectiles = [];
+            trapdoors = [];
+            slipTiles = [];
         }
 
         function updateHealthUI() {
@@ -540,7 +545,7 @@
         }
 
         function loadLevel(lvl, resetHealth = false) {
-            currentLevel = Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, lvl));
+            currentLevel = Math.max(MIN_SECTOR_LEVEL, Math.min(MAX_SECTOR_LEVEL, lvl));
             clearLevelEntities();
 
             const cfg = getLevelConfig(currentLevel);
@@ -549,34 +554,32 @@
             if (resetHealth) playerHealth = 100;
             isFrozen = false;
             freezeTimer = 0;
+            trapCooldown = 0;
+            slideVel = { x: 0, z: 0 };
             spawnGraceTimer = SPAWN_GRACE_SECONDS;
             isGameOver = false;
             levelWon = false;
-            currentSlideState = 'NONE';
+            lastRecordedTile = { r: -1, c: -1 };
 
-            document.getElementById('title').innerText = `STELLAPODS - LEVEL ${currentLevel} / ${MAX_LEVEL}`;
+            document.getElementById('title').innerText = `STELLAPODS - LEVEL ${currentLevel} / ${MAX_SECTOR_LEVEL}`;
             document.getElementById('level-subtitle').innerText = cfg.subtitle;
             document.getElementById('rescued-count').innerText = `0 / ${totalBabiesForLevel}`;
-            ['status-msg', 'slide-msg', 'trap-msg', 'game-over-modal'].forEach(id => {
-                document.getElementById(id).style.display = 'none';
-            });
+            document.getElementById('status-msg').style.display = 'none';
+            document.getElementById('hazard-msg').style.display = 'none';
+            document.getElementById('game-over-modal').style.display = 'none';
             updateHealthUI();
 
-            mazeGrid = BASE_MAZE_11_20.map(row => [...row]);
-            trapdoors = getTrapdoorsForLevel(currentLevel);
-            slides = getSlidesForLevel(currentLevel);
-
+            buildMazeGridForLevel(currentLevel);
             buildMazeGeometry();
-            buildSlideMeshes();
-            buildTrapdoorMeshes();
+            spawnHazards(cfg.trapCount, cfg.slipCount);
 
             if (snailGroup) {
                 snailGroup.position.set(homeBasePos.x, 0.4, homeBasePos.z);
                 snailGroup.rotation.y = Math.PI;
             }
             if (bellGroup) {
-                const mid = gridToWorld(7, 7);
-                bellGroup.position.set(mid.x, 1.2, mid.z);
+                const centerWorld = gridToWorld(7, 7);
+                bellGroup.position.set(centerWorld.x, 1.2, centerWorld.z);
             }
 
             spawnBabiesForLevel(cfg.babyCount);
@@ -595,7 +598,7 @@
         function buildMazeGeometry() {
             const floorTex = textureLoader.load(ASSETS.floorTex,
                 (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 12); t.needsUpdate = true; },
-                undefined, () => createFallbackTexture('#0f0f2d', '#1a1a40')
+                undefined, () => createFallbackTexture('#140d2d', '#221445')
             );
             const floor = new THREE.Mesh(
                 new THREE.PlaneGeometry(MAZE_SIZE * CELL_SIZE, MAZE_SIZE * CELL_SIZE),
@@ -606,8 +609,8 @@
             levelProps.push(floor);
 
             const wallTex = textureLoader.load(ASSETS.wallTex,
-                (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); t.needsUpdate = true; },
-                undefined, () => createFallbackTexture('#1a233a', '#223355')
+                (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; },
+                undefined, () => createFallbackTexture('#231a3a', '#352255')
             );
             const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.4, metalness: 0.1 });
             const wallGeo = new THREE.BoxGeometry(CELL_SIZE, 3, CELL_SIZE);
@@ -625,73 +628,34 @@
             }
         }
 
-        function buildSlideMeshes() {
-            const arrowRotations = { E: -Math.PI / 2, W: Math.PI / 2, N: Math.PI, S: 0 };
-            slides.forEach(sl => {
-                const pos = gridToWorld(sl.r, sl.c);
-                const group = new THREE.Group();
-                group.position.set(pos.x, 0.03, pos.z);
+        function spawnHazards(trapCount, slipCount) {
+            const trapGeo = new THREE.RingGeometry(0.35, 1.05, 16);
+            const trapMat = new THREE.MeshBasicMaterial({ color: 0xff6600, side: THREE.DoubleSide });
 
-                const pad = new THREE.Mesh(
-                    new THREE.PlaneGeometry(CELL_SIZE * 0.86, CELL_SIZE * 0.86),
-                    new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
-                );
-                pad.rotation.x = -Math.PI / 2;
-                group.add(pad);
-
-                const arrow = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.45, 1.0, 3),
-                    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
-                );
-                arrow.rotation.x = Math.PI / 2;
-                arrow.rotation.z = arrowRotations[sl.dir] || 0;
-                arrow.position.y = 0.04;
-                group.add(arrow);
-
-                scene.add(group);
-                sl.mesh = group;
-            });
-        }
-
-        function buildTrapdoorMeshes() {
-            trapdoors.forEach(td => {
-                const pos = gridToWorld(td.r, td.c);
-                const group = new THREE.Group();
-                group.position.set(pos.x, 0.04, pos.z);
-
-                const frame = new THREE.Mesh(
-                    new THREE.PlaneGeometry(CELL_SIZE * 0.82, CELL_SIZE * 0.82),
-                    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
-                );
-                frame.rotation.x = -Math.PI / 2;
-                group.add(frame);
-
-                const flap = new THREE.Mesh(
-                    new THREE.BoxGeometry(CELL_SIZE * 0.82, 1.8, 0.25),
-                    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x550000 })
-                );
-                flap.position.y = 0.05;
-                flap.visible = false;
-                group.add(flap);
-
-                scene.add(group);
-                td.mesh = group;
-                td.flapMesh = flap;
-            });
-        }
-
-        function closeTrapdoor(td) {
-            if (td.closed) return;
-            td.closed = true;
-            if (td.flapMesh) {
-                td.flapMesh.visible = true;
-                td.flapMesh.position.y = 0.9;
+            for (let i = 0; i < trapCount; i++) {
+                const coord = TRAPDOOR_POOL[(i + currentLevel) % TRAPDOOR_POOL.length];
+                if (!isOpenTile(coord.r, coord.c)) continue;
+                const pos = gridToWorld(coord.r, coord.c);
+                const mesh = new THREE.Mesh(trapGeo, trapMat);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.set(pos.x, 0.03, pos.z);
+                scene.add(mesh);
+                trapdoors.push({ mesh, pos });
             }
-            if (td.mesh && td.mesh.children[0]) {
-                td.mesh.children[0].material.color.setHex(0xdc2626);
-                td.mesh.children[0].material.opacity = 0.8;
+
+            const slipGeo = new THREE.PlaneGeometry(CELL_SIZE * 0.78, CELL_SIZE * 0.78);
+            const slipMat = new THREE.MeshBasicMaterial({ color: 0x00d9ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+
+            for (let i = 0; i < slipCount; i++) {
+                const coord = SLIP_TILE_POOL[(i + currentLevel) % SLIP_TILE_POOL.length];
+                if (!isOpenTile(coord.r, coord.c)) continue;
+                const pos = gridToWorld(coord.r, coord.c);
+                const mesh = new THREE.Mesh(slipGeo, slipMat);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.set(pos.x, 0.025, pos.z);
+                scene.add(mesh);
+                slipTiles.push({ mesh, pos });
             }
-            flashBadge('trap-msg');
         }
 
         function spawnHomeBase() {
@@ -755,14 +719,13 @@
         }
 
         function spawnBabiesForLevel(count) {
-            const openSpots = [
-                { r: 1, c: 13 }, { r: 13, c: 13 }, { r: 1, c: 7 }, { r: 11, c: 1 },
-                { r: 3, c: 13 }, { r: 13, c: 7 }, { r: 5, c: 13 }, { r: 1, c: 1 },
-                { r: 11, c: 13 }, { r: 7, c: 13 }, { r: 9, c: 13 }, { r: 3, c: 1 }, { r: 13, c: 4 }
+            const candidateCoords = [
+                { r: 1, c: 13 }, { r: 11, c: 13 }, { r: 9, c: 1 },
+                { r: 1, c: 1 }, { r: 5, c: 7 }, { r: 13, c: 13 }
             ];
             for (let idx = 0; idx < count; idx++) {
-                const coord = openSpots[idx % openSpots.length];
-                const pos = gridToWorld(coord.r, coord.c);
+                const coord = candidateCoords[idx % candidateCoords.length];
+                const pos = isOpenTile(coord.r, coord.c) ? gridToWorld(coord.r, coord.c) : gridToWorld(1, 1);
                 const babyGroup = new THREE.Group();
                 babyGroup.position.set(pos.x, 0.3, pos.z);
                 scene.add(babyGroup);
@@ -782,7 +745,22 @@
             if (!openDirs.length) return;
             const nonReverse = openDirs.filter(d => !(d.dr === -guard.lastDr && d.dc === -guard.lastDc));
             const pool = nonReverse.length ? nonReverse : openDirs;
-            const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+            const learnFactor = 0.5 + (guard.rankLevel || 1) * 0.32;
+            const weights = pool.map(d => {
+                const heat = getRouteHeatAt(guard.gridR + d.dr, guard.gridC + d.dc);
+                return 1 + heat * learnFactor;
+            });
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+            let roll = Math.random() * totalWeight;
+            let chosen = pool[0];
+            for (let i = 0; i < pool.length; i++) {
+                roll -= weights[i];
+                if (roll <= 0) {
+                    chosen = pool[i];
+                    break;
+                }
+            }
 
             guard.nextR = guard.gridR + chosen.dr;
             guard.nextC = guard.gridC + chosen.dc;
@@ -794,7 +772,7 @@
 
         function createSingleGuard(start, rankLevel = 1) {
             guardCounter++;
-            const safeStart = isOpenTile(start.r, start.c) ? start : { r: 7, c: 7 };
+            const safeStart = isOpenTile(start.r, start.c) ? start : { r: 3, c: 7 };
             const startWorld = gridToWorld(safeStart.r, safeStart.c);
 
             const guardGroup = new THREE.Group();
@@ -812,7 +790,6 @@
                 guardGroup.add(model);
                 guardGroup.remove(placeholderMesh);
             });
-
             const guardObj = {
                 id: 'VGD-' + String(guardCounter).padStart(2, '0'),
                 channel: 'CH-' + ((guardCounter % 3) + 1),
@@ -823,7 +800,7 @@
                 alertScore: 0,
                 noiseCue: 0,
                 stunTimer: 0,
-                sightCooldown: Math.random() * 0.15,
+                sightCooldown: 0,
                 cachedSight: false,
                 investigatePos: null,
                 mesh: guardGroup,
@@ -844,8 +821,8 @@
 
         function spawnGuardsForLevel(ranks) {
             const patrolSpawns = [
-                { r: 3, c: 7 }, { r: 7, c: 7 }, { r: 11, c: 7 },
-                { r: 5, c: 11 }, { r: 9, c: 1 }, { r: 1, c: 11 }
+                { r: 3, c: 7 }, { r: 5, c: 11 }, { r: 7, c: 9 },
+                { r: 11, c: 9 }, { r: 1, c: 7 }, { r: 9, c: 7 }
             ];
             ranks.forEach((rk, idx) => {
                 guards.push(createSingleGuard(patrolSpawns[idx % patrolSpawns.length], rk));
@@ -859,39 +836,20 @@
             if (idx !== -1) guards[idx] = freshGuard;
         }
 
-        function segmentIntersectsAnyWall(pStart, pEnd) {
-            tempSegment.set(pStart, pEnd);
-            for (let i = 0; i < walls.length; i++) {
-                if (walls[i].intersectLine(tempSegment, tempClosest) !== null) return true;
-            }
-            return false;
-        }
-
         function checkLineOfSight(guardPos, playerPos) {
-            const eyeY = 1.1;
+            const dx = playerPos.x - guardPos.x;
+            const dz = playerPos.z - guardPos.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 0.01) return true;
+            if (dist <= 3.6) return true;
+
+            const eyeY = 1.05;
             tempG.set(guardPos.x, eyeY, guardPos.z);
             tempP.set(playerPos.x, eyeY, playerPos.z);
-
-            if (segmentIntersectsAnyWall(tempG, tempP)) return false;
-
-            const dx = tempP.x - tempG.x;
-            const dz = tempP.z - tempG.z;
-            const len = Math.hypot(dx, dz);
-            if (len > 0.001) {
-                const perpX = (-dz / len) * 0.25;
-                const perpZ = (dx / len) * 0.25;
-                tempGL.set(tempG.x + perpX, eyeY, tempG.z + perpZ);
-                tempPL.set(tempP.x + perpX, eyeY, tempP.z + perpZ);
-                tempGR.set(tempG.x - perpX, eyeY, tempG.z - perpZ);
-                tempPR.set(tempP.x - perpX, eyeY, tempP.z - perpZ);
-                if (segmentIntersectsAnyWall(tempGL, tempPL) && segmentIntersectsAnyWall(tempGR, tempPR)) {
-                    return false;
-                }
-            }
-
             tempDir.subVectors(tempP, tempG).normalize();
+
             raycaster.set(tempG, tempDir);
-            raycaster.far = tempG.distanceTo(tempP);
+            raycaster.far = Math.max(0.1, dist - 0.35);
             return raycaster.intersectObjects(wallMeshes, false).length === 0;
         }
 
@@ -928,7 +886,7 @@
                 } else if (dist <= SWING_HEAR_RANGE) {
                     g.noiseCue = 1.0;
                     g.stunTimer = 0.9;
-                    const score = evaluateGuardBrain(g, 0, g.noiseCue);
+                    const score = evaluateGuardBrain(g, 0, g.noiseCue, 0.3);
                     g.alertScore = score;
                     if (score >= (g.rankLevel >= 3 ? 0.65 : 0.30) || g.rankLevel <= 2) {
                         g.state = 'INVESTIGATE';
@@ -951,9 +909,12 @@
 
         function updateBrainInspector() {
             if (!brainInspectorOpen) return;
-            document.getElementById('neural-inspector').innerHTML = guards.map(g =>
-                `<div><b>${g.id}</b> [${g.brain.rankLabel}]<br>${g.state} • Alert ${Math.round(g.alertScore * 100)}% • ${g.channel}</div>`
-            ).join('<hr style="border:0;border-top:1px solid rgba(0,255,204,0.15);margin:3px 0;">');
+            const pct = getLearnedPercent();
+            document.getElementById('neural-inspector').innerHTML =
+                `<div style="color:#00ffcc;margin-bottom:4px;"><b>Route Memory:</b> ${pct}% learned</div>` +
+                guards.map(g =>
+                    `<div><b>${g.id}</b> [${g.brain.rankLabel}]<br>${g.state} • Alert ${Math.round(g.alertScore * 100)}% • ${g.channel}</div>`
+                ).join('<hr style="border:0;border-top:1px solid rgba(0,255,204,0.15);margin:3px 0;">');
         }
 
         function bindDPad() {
@@ -991,14 +952,30 @@
 
         function shootLaser(guardPos) {
             if (!snailGroup) return;
-            const laserMesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.18, 6, 6),
-                new THREE.MeshBasicMaterial({ color: 0xff0000 })
+            const dir = new THREE.Vector3().subVectors(snailGroup.position, guardPos);
+            dir.y = 0;
+            if (dir.lengthSq() < 0.0001) return;
+            dir.normalize();
+
+            const boltGroup = new THREE.Group();
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
             );
-            laserMesh.position.set(guardPos.x, 0.8, guardPos.z);
-            scene.add(laserMesh);
-            const dir = new THREE.Vector3().subVectors(snailGroup.position, guardPos).normalize();
-            projectiles.push({ mesh: laserMesh, dir, life: 110 });
+            const halo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.38, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xff0055, transparent: true, opacity: 0.8 })
+            );
+            boltGroup.add(core);
+            boltGroup.add(halo);
+
+            boltGroup.position.set(
+                guardPos.x + dir.x * 0.65,
+                0.95,
+                guardPos.z + dir.z * 0.65
+            );
+            scene.add(boltGroup);
+            projectiles.push({ mesh: boltGroup, dir, life: 140 });
         }
 
         function takeDamage(amount) {
@@ -1012,20 +989,6 @@
             tempPlayerBox.max.set(newPos.x + radius, 1.5, newPos.z + radius);
             for (let i = 0; i < walls.length; i++) {
                 if (tempPlayerBox.intersectsBox(walls[i])) return true;
-            }
-            const half = CELL_SIZE * 0.45;
-            for (let i = 0; i < trapdoors.length; i++) {
-                const td = trapdoors[i];
-                if (!td.closed) continue;
-                const center = gridToWorld(td.r, td.c);
-                if (
-                    newPos.x + radius > center.x - half &&
-                    newPos.x - radius < center.x + half &&
-                    newPos.z + radius > center.z - half &&
-                    newPos.z - radius < center.z + half
-                ) {
-                    return true;
-                }
             }
             return false;
         }
@@ -1045,9 +1008,9 @@
 
         function updateGPS() {
             const ctx = document.getElementById('gps-canvas').getContext('2d');
-            ctx.clearRect(0, 0, 115, 115);
-            const mapScale = 94 / (MAZE_SIZE * CELL_SIZE);
-            const cx = 57.5, cy = 57.5;
+            ctx.clearRect(0, 0, 110, 110);
+            const mapScale = 90 / (MAZE_SIZE * CELL_SIZE);
+            const cx = 55, cy = 55;
 
             ctx.fillStyle = '#112233';
             for (let r = 0; r < MAZE_SIZE; r++) {
@@ -1058,16 +1021,9 @@
                 }
             }
 
-            ctx.fillStyle = '#38bdf8';
-            slides.forEach(sl => {
-                const p = gridToWorld(sl.r, sl.c);
-                ctx.fillRect(p.x * mapScale + cx - 2, p.z * mapScale + cy - 2, 4, 4);
-            });
-
-            trapdoors.forEach(td => {
-                const p = gridToWorld(td.r, td.c);
-                ctx.fillStyle = td.closed ? '#ef4444' : '#fb923c';
-                ctx.fillRect(p.x * mapScale + cx - 2.5, p.z * mapScale + cy - 2.5, 5, 5);
+            ctx.fillStyle = '#ff6600';
+            trapdoors.forEach(t => {
+                ctx.fillRect(t.pos.x * mapScale + cx - 2, t.pos.z * mapScale + cy - 2, 4, 4);
             });
 
             ctx.fillStyle = '#00ffcc';
@@ -1077,7 +1033,7 @@
             babies.forEach(b => {
                 if (!b.returnedHome) {
                     ctx.beginPath();
-                    ctx.arc(b.mesh.position.x * mapScale + cx, b.mesh.position.z * mapScale + cy, 2.3, 0, Math.PI * 2);
+                    ctx.arc(b.mesh.position.x * mapScale + cx, b.mesh.position.z * mapScale + cy, 2.5, 0, Math.PI * 2);
                     ctx.fill();
                 }
             });
@@ -1116,6 +1072,7 @@
             }
 
             if (spawnGraceTimer > 0) spawnGraceTimer = Math.max(0, spawnGraceTimer - delta);
+            if (trapCooldown > 0) trapCooldown = Math.max(0, trapCooldown - delta);
             const now = Date.now();
 
             if (swingAnimTimer > 0) {
@@ -1137,80 +1094,56 @@
                 }
             }
 
-            currentSlideState = 'NONE';
             if (!isFrozen && snailGroup) {
                 if (moveFlags.left) snailGroup.rotation.y += ROT_SPEED * delta;
                 if (moveFlags.right) snailGroup.rotation.y -= ROT_SPEED * delta;
 
+                const onSlip = slipTiles.some(s => Math.hypot(snailGroup.position.x - s.pos.x, snailGroup.position.z - s.pos.z) < 1.15);
                 const moveDir = (moveFlags.up ? 1 : 0) - (moveFlags.down ? 1 : 0);
-                const forwardX = Math.sin(snailGroup.rotation.y) * moveDir;
-                const forwardZ = Math.cos(snailGroup.rotation.y) * moveDir;
 
-                const activeSlide = getTileZoneAtWorld(slides, snailGroup.position.x, snailGroup.position.z, 0.45);
-                let activeSpeed = BASE_SPEED;
-                let stepX = forwardX;
-                let stepZ = forwardZ;
-
-                if (activeSlide) {
-                    if (moveDir !== 0) {
-                        const dot = forwardX * activeSlide.vec.x + forwardZ * activeSlide.vec.z;
-                        if (dot > 0.25) {
-                            activeSpeed = SLIDE_BOOST_SPEED;
-                            stepX = activeSlide.vec.x * 0.85 + forwardX * 0.35;
-                            stepZ = activeSlide.vec.z * 0.85 + forwardZ * 0.35;
-                            currentSlideState = 'BOOST';
-                        } else if (dot < -0.25) {
-                            activeSpeed = SLIDE_DRAG_SPEED;
-                            currentSlideState = 'DRAG';
-                        }
+                if (moveDir !== 0) {
+                    const vx = Math.sin(snailGroup.rotation.y) * moveDir * SPEED;
+                    const vz = Math.cos(snailGroup.rotation.y) * moveDir * SPEED;
+                    if (onSlip) {
+                        slideVel.x = vx * 1.15;
+                        slideVel.z = vz * 1.15;
                     } else {
-                        activeSpeed = SLIDE_BOOST_SPEED * 0.65;
-                        stepX = activeSlide.vec.x;
-                        stepZ = activeSlide.vec.z;
-                        currentSlideState = 'BOOST';
+                        slideVel.x = 0;
+                        slideVel.z = 0;
                     }
-                }
-
-                const slideMsg = document.getElementById('slide-msg');
-                if (currentSlideState === 'BOOST') {
-                    slideMsg.innerText = 'SLIDE BOOST! FAST!';
-                    slideMsg.style.display = 'block';
-                } else if (currentSlideState === 'DRAG') {
-                    slideMsg.innerText = 'SLIDE DRAG! SLOWED!';
-                    slideMsg.style.display = 'block';
-                } else {
-                    slideMsg.style.display = 'none';
-                }
-
-                if (stepX !== 0 || stepZ !== 0) {
-                    const moveDist = activeSpeed * delta;
                     moveEntitySafely(
                         snailGroup,
-                        snailGroup.position.x + stepX * moveDist,
-                        snailGroup.position.z + stepZ * moveDist,
+                        snailGroup.position.x + vx * delta,
+                        snailGroup.position.z + vz * delta,
                         0, 0, 0, 0.35
                     );
+                    recordPlayerRouteTile(snailGroup.position.x, snailGroup.position.z, 1.0);
+                } else if (Math.hypot(slideVel.x, slideVel.z) > 0.15) {
+                    moveEntitySafely(
+                        snailGroup,
+                        snailGroup.position.x + slideVel.x * delta,
+                        snailGroup.position.z + slideVel.z * delta,
+                        0, 0, 0, 0.35
+                    );
+                    slideVel.x *= 0.9;
+                    slideVel.z *= 0.9;
                 }
 
-                const currentTd = getTileZoneAtWorld(trapdoors, snailGroup.position.x, snailGroup.position.z, 0.42);
-                trapdoors.forEach(td => {
-                    if (td.closed) return;
-                    const isHere = currentTd === td;
-                    if (isHere) {
-                        td.wasInside = true;
-                    } else if (td.wasInside) {
-                        const center = gridToWorld(td.r, td.c);
-                        if (getDominantMoveDirName(snailGroup.position.x - center.x, snailGroup.position.z - center.z) === td.oneWayEntry) {
-                            closeTrapdoor(td);
-                        }
-                        td.wasInside = false;
+                if (spawnGraceTimer <= 0 && trapCooldown <= 0) {
+                    const hitTrap = trapdoors.some(t => Math.hypot(snailGroup.position.x - t.pos.x, snailGroup.position.z - t.pos.z) < 0.9);
+                    if (hitTrap) {
+                        isFrozen = true;
+                        freezeTimer = 1400;
+                        trapCooldown = 4.0;
+                        slideVel = { x: 0, z: 0 };
+                        flashBadge('hazard-msg');
                     }
-                });
+                }
             }
 
             if (bellGroup) {
                 bellGroup.rotation.y += 1.2 * delta;
-                const speedMult = 1 + (currentLevel - MIN_LEVEL) * 0.04;
+                const speedMult = 1 + (currentLevel - 1) * 0.04;
                 const nbx = bellGroup.position.x + bellVelocity.x * speedMult * delta;
                 const nbz = bellGroup.position.z + bellVelocity.z * speedMult * delta;
                 if (checkWallCollision({ x: nbx, z: bellGroup.position.z })) bellVelocity.x *= -1;
@@ -1235,21 +1168,27 @@
                 const distToPlayer = snailGroup ? guard.mesh.position.distanceTo(snailGroup.position) : Infinity;
                 guard.sightCooldown -= delta;
                 if (guard.sightCooldown <= 0) {
-                    guard.sightCooldown = 0.15;
+                    guard.sightCooldown = 0.1;
                     guard.cachedSight = (spawnGraceTimer <= 0 && snailGroup && distToPlayer < GUARD_SIGHT_RANGE)
                         ? checkLineOfSight(guard.mesh.position, snailGroup.position)
                         : false;
+                    if (guard.cachedSight && snailGroup) {
+                        recordPlayerRouteTile(snailGroup.position.x, snailGroup.position.z, 2.5);
+                    }
                 }
 
+                const pGrid = snailGroup ? worldToGrid(snailGroup.position.x, snailGroup.position.z) : { r: 0, c: 0 };
+                const routeMemoryInput = Math.min(1, getRouteHeatAt(pGrid.r, pGrid.c) / 10);
+
                 guard.noiseCue = Math.max(0, guard.noiseCue - delta * 0.45);
-                guard.alertScore = evaluateGuardBrain(guard, guard.cachedSight ? 1.0 : 0.0, guard.noiseCue);
+                guard.alertScore = evaluateGuardBrain(guard, guard.cachedSight ? 1.0 : 0.0, guard.noiseCue, routeMemoryInput);
 
                 if (guard.cachedSight) {
                     guard.state = 'CHASE';
                     guard.lostSightTimer = 0;
                 } else if (guard.state === 'CHASE') {
                     guard.lostSightTimer += delta;
-                    if (guard.lostSightTimer > 1.1) {
+                    if (guard.lostSightTimer > 1.2) {
                         guard.state = 'PATROL';
                         const curr = worldToGrid(guard.mesh.position.x, guard.mesh.position.z);
                         guard.gridR = curr.r;
@@ -1261,11 +1200,12 @@
                 if (guard.state === 'CHASE' && snailGroup) {
                     const dx = snailGroup.position.x - guard.mesh.position.x;
                     const dz = snailGroup.position.z - guard.mesh.position.z;
-                    if (Math.hypot(dx, dz) > 0.001) {
+                    const len = Math.hypot(dx, dz);
+                    if (len > 0.001) {
                         moveEntitySafely(guard.mesh, 0, 0, GUARD_CHASE_SPEED * delta, dx, dz, 0.35);
                         guard.mesh.rotation.y = Math.atan2(dx, dz);
                     }
-                    if (now - guard.lastShot > 1850) {
+                    if (distToPlayer <= GUARD_SIGHT_RANGE && now - guard.lastShot > LASER_COOLDOWN_MS) {
                         shootLaser(guard.mesh.position);
                         guard.lastShot = now;
                     }
@@ -1310,15 +1250,15 @@
 
             for (let i = projectiles.length - 1; i >= 0; i--) {
                 const proj = projectiles[i];
-                proj.mesh.position.addScaledVector(proj.dir, 17.0 * delta);
+                proj.mesh.position.addScaledVector(proj.dir, LASER_SPEED * delta);
                 proj.life -= delta * 60;
-                if (checkWallCollision(proj.mesh.position, 0.2) || proj.life <= 0) {
+                if (checkWallCollision(proj.mesh.position, 0.12) || proj.life <= 0) {
                     scene.remove(proj.mesh);
                     projectiles.splice(i, 1);
                     continue;
                 }
-                const hitPlayer = spawnGraceTimer <= 0 && snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.65;
-                const hitFollower = babies.some(b => b.following && !b.returnedHome && proj.mesh.position.distanceTo(b.mesh.position) < 0.5);
+                const hitPlayer = spawnGraceTimer <= 0 && snailGroup && proj.mesh.position.distanceTo(snailGroup.position) < 0.75;
+                const hitFollower = babies.some(b => b.following && !b.returnedHome && proj.mesh.position.distanceTo(b.mesh.position) < 0.55);
                 if (hitPlayer || hitFollower) {
                     scene.remove(proj.mesh);
                     projectiles.splice(i, 1);
@@ -1359,7 +1299,7 @@
                 }
             });
 
-             if (homeCount === totalBabiesForLevel && snailGroup && snailGroup.position.distanceTo(homeBaseGroup.position) < 2.0) {
+            if (homeCount === totalBabiesForLevel && snailGroup && snailGroup.position.distanceTo(homeBaseGroup.position) < 2.0) {
                 endGame(true);
             }
 
@@ -1373,10 +1313,10 @@
                 loadLevel(currentLevel, true);
                 return;
             }
-            if (currentLevel < MAX_LEVEL) {
+            if (currentLevel < MAX_SECTOR_LEVEL) {
                 loadLevel(currentLevel + 1, false);
             } else {
-                window.location.href = START_FILE_URL;
+                window.location.href = FIRST_FILE_URL;
             }
         }
 
@@ -1390,13 +1330,13 @@
             const actionBtn = document.getElementById('btn-action');
 
             if (isWin) {
-                const isFinalSector = currentLevel >= MAX_LEVEL;
-                title.innerText = isFinalSector ? 'SECTOR 20 CLEARED!' : `LEVEL ${currentLevel} COMPLETE!`;
+                const isFinalSector = currentLevel >= MAX_SECTOR_LEVEL;
+                title.innerText = isFinalSector ? 'ALL 20 SECTORS CLEARED!' : `LEVEL ${currentLevel} COMPLETE!`;
                 title.style.color = '#00ffcc';
                 msg.innerText = isFinalSector
-                    ? 'You conquered Levels 11–20 with trapdoors, slip slides, and all baby Stellapods!'
+                    ? 'You rescued every baby Stellapod across all 20 sectors!'
                     : `All ${totalBabiesForLevel} baby Stellapods returned! Advancing to Level ${currentLevel + 1}.`;
-                actionBtn.innerText = isFinalSector ? 'RETURN TO LEVEL 1' : `START LEVEL ${currentLevel + 1}`;
+                actionBtn.innerText = isFinalSector ? 'PLAY AGAIN FROM LEVEL 1' : `START LEVEL ${currentLevel + 1}`;
 
                 const stars = playerHealth >= 80 ? 3 : (playerHealth >= 40 ? 2 : 1);
                 starContainer.innerHTML = Array.from({ length: 3 }, (_, i) =>
@@ -1423,3 +1363,6 @@
     </script>
 </body>
 </html>
+
+            
+        
