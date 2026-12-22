@@ -886,6 +886,34 @@
                 swingBtn.addEventListener(ev, (e) => { e.preventDefault(); triggerSwingAction(); }, { passive: false })
             );
         }
+let sfxEnabled = true, audioCtx = null;
+function unlockAudio() {
+    if (!sfxEnabled) return;
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && Ctx) audioCtx = new Ctx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+}
+function playTone(f0, f1, dur, type = 'sine', vol = 0.08, delay = 0) {
+    if (!sfxEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(f0, t);
+    if (f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(t); osc.stop(t + dur + 0.01);
+}
+const SFX = {
+    swing: () => playTone(380, 140, 0.14, 'triangle', 0.09),
+    ko: () => { playTone(520, 90, 0.18, 'sawtooth', 0.1); playTone(220, 65, 0.22, 'square', 0.06, 0.05); },
+    laser: () => playTone(920, 240, 0.12, 'sawtooth', 0.055),
+    trap: () => playTone(180, 55, 0.25, 'square', 0.08),
+    freeze: () => playTone(1240, 620, 0.28, 'sine', 0.07),
+    rescue: () => { playTone(523, 659, 0.12, 'triangle', 0.08, 0); playTone(659, 880, 0.16, 'triangle', 0.08, 0.1); },
+    damage: () => playTone(150, 48, 0.22, 'sawtooth', 0.11),
+    win: () => { playTone(523, 523, 0.1, 'triangle', 0.09, 0); playTone(659, 659, 0.1, 'triangle', 0.09, 0.11); playTone(784, 1046, 0.26, 'triangle', 0.1, 0.22); }
+};
 
         function shootLaser(guardPos) {
             if (!snailGroup) return;
