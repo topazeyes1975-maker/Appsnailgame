@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Stellapods - Cosmic Nursery (Levels 1–40 Inline 3D)</title>
+    <style>
+        :root {
+            --bg: #050512;
+            --panel: rgba(14, 16, 34, 0.92);
+            --cyan: #00f2ff;
+            --mint: #00ffcc;
+            --magenta: #ff007f;
+            --violet: #b86bff;
+            --gold: #ffd700;
+            --text: #e8f7ff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #140d33 0%, var(--bg) 65%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: rgba(10, 12, 28, 0.95);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.35);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .brand h1 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--mint);
+            letter-spacing: 0.6px;
+        }
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #b7c8e6;
+        }
+        .nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn {
+            background: rgba(0, 242, 255, 0.14);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .btn:hover { background: rgba(0, 242, 255, 0.28); }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .btn-home {
+            background: linear-gradient(135deg, rgba(255, 0, 127, 0.35), rgba(184, 107, 255, 0.35));
+            border-color: #ff5ca8;
+            color: #fff;
+        }
+        .btn-gold {
+            background: rgba(255, 215, 0, 0.16);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        main {
+            display: grid;
+            grid-template-columns: minmax(300px, 1.15fr) minmax(300px, 1fr);
+            gap: 16px;
+            padding: 16px;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+        @media (max-width: 860px) {
+            main { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #viewer-wrap {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #060716;
+            border: 1px solid rgba(184, 107, 255, 0.45);
+        }
+        #viewer-canvas { width: 100%; height: 100%; display: block; }
+        .viewer-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(5, 8, 22, 0.85);
+            border: 1px solid var(--mint);
+            color: var(--mint);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 4;
+        }
+        .lock-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(20, 12, 42, 0.96) 0%, rgba(5, 6, 18, 0.99) 75%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 6;
+            border-radius: 10px;
+        }
+        .lock-overlay.visible {
+            display: flex;
+        }
+        .lock-icon {
+            font-size: 52px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 14px rgba(255, 0, 127, 0.65));
+        }
+        .lock-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ff79b8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .lock-desc {
+            font-size: 13px;
+            color: #c5d6f0;
+            max-width: 280px;
+            line-height: 1.45;
+        }
+        .viewer-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .meta-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 9px 10px;
+        }
+        .meta-box .k { font-size: 11px; color: #9db2d4; }
+        .meta-box .v { font-size: 14px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+        .sector-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(184, 107, 255, 0.35);
+            color: #d8c7ff;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tab.active {
+            background: rgba(184, 107, 255, 0.28);
+            border-color: var(--mint);
+            color: #fff;
+        }
+        .snail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 8px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .snail-tile {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 242, 255, 0.22);
+            border-radius: 9px;
+            padding: 9px;
+            text-align: left;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .snail-tile.selected {
+            border-color: var(--mint);
+            box-shadow: 0 0 0 1px var(--mint) inset;
+            background: rgba(0, 255, 204, 0.12);
+        }
+        .snail-tile.locked {
+            opacity: 0.72;
+            border-color: rgba(255, 0, 127, 0.35);
+            background: rgba(255, 0, 127, 0.05);
+        }
+        .snail-tile.locked.selected {
+            border-color: #ff5ca8;
+            box-shadow: 0 0 0 1px #ff5ca8 inset;
+            background: rgba(255, 0, 127, 0.12);
+        }
+        .swatch-row { display: flex; align-items: center; gap: 6px; }
+        .swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            flex-shrink: 0;
+        }
+        .swatch-locked {
+            background: #23263d;
+            border-color: rgba(255, 92, 168, 0.6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: #ff79b8;
+        }
+        .lvl-tag { font-size: 11px; font-weight: 800; color: var(--gold); }
+        .snail-name { font-size: 12px; font-weight: 700; line-height: 1.2; }
+        .snail-style { font-size: 10px; color: #9ab0d1; }
+        .status-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+        .pill-unlocked { background: rgba(0, 255, 204, 0.18); color: var(--mint); }
+        .pill-locked { background: rgba(255, 0, 127, 0.18); color: #ff79b8; }
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12, 16, 36, 0.96);
+            border: 1px solid var(--mint);
+            color: var(--mint);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            z-index: 50;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <h1>STELLAPOD NURSERY • 40 INLINE 3D SNAILS</h1>
+            <p>Locked levels stay hidden behind a vault screen until you clear them.</p>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-home" onclick="goHome()">⬅ HOME (INDEX)</button>
+            <button class="btn btn-gold" onclick="unlockAllPreview()">PREVIEW ALL 40</button>
+            <button class="btn" onclick="resetProgress()">RESET SAVED</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="card">
+            <div id="viewer-wrap">
+                <canvas id="viewer-canvas"></canvas>
+                <div class="viewer-badge" id="viewer-badge">Level 1 • Crimson Vanguard</div>
+                <div class="lock-overlay" id="lock-overlay">
+                    <div class="lock-icon">🔒</div>
+                    <div class="lock-title" id="lock-title">Level 2 Sealed</div>
+                    <div class="lock-desc" id="lock-desc">Clear Level 2 in the maze to break the seal and reveal this 3D snail reward!</div>
+                </div>
+            </div>
+
+            <div class="viewer-controls">
+                <div>
+                    <strong id="selected-title">Crimson Vanguard</strong>
+                    <div id="selected-slot" style="font-size:12px; color:#9ab0d1;">Style: ARMOR • GLB Slot: Open (Using Inline 3D)</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn" id="equip-btn" onclick="equipSelectedSnail()">EQUIP FOR MAZES</button>
+                    <button class="btn btn-home" onclick="goHome()">RETURN TO INDEX</button>
+                </div>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-box">
+                    <div class="k">CLEARED LEVEL</div>
+                    <div class="v" id="meta-cleared">Lvl 1</div>
+                </div>
+                <div class="meta-box">
+                    <div class="k">ACTIVE SNAIL</div>
+                    <div class="v" id="meta-equipped">Lvl 1</div>
+                </div>
+                <div class="meta-box">
+                    <div class="k">RENDER MODE</div>
+                    <div class="v" id="meta-model-status">Inline 3D</div>
+                </div>
+            </div>
+
+            <div style="font-size:12px; color:#b8c8e6; line-height:1.45;">
+                <strong>Open 3D Model Slots:</strong> Scroll to <code>SNAIL_ROSTER</code> in this code and paste any <code>.glb</code> filename or URL into <code>glbUrl: ''</code> whenever you're ready—no folders required!
+            </div>
+        </section>
+
+        <section class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong>LEVEL 1–40 SNAIL VARIANTS</strong>
+                <span id="unlock-summary" style="font-size:12px; color:var(--mint); font-weight:700;">1 / 40 Unlocked</span>
+            </div>
+
+            <div class="sector-tabs" id="sector-tabs">
+                <button class="tab active" data-range="all">All (1–40)</button>
+                <button class="tab" data-range="1-10">1–10</button>
+                <button class="tab" data-range="11-20">11–20</button>
+                <button class="tab" data-range="21-30">21–30</button>
+                <button class="tab" data-range="31-40">31–40</button>
+            </div>
+
+            <div class="snail-grid" id="snail-grid"></div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEYS = {
+            equipped: 'stellapods_equipped_snail_lvl',
+            cleared: 'stellapods_cleared_level',
+            previewAll: 'stellapods_nursery_preview_all'
+        };
+
+        // ============================================================
+        // 40-LEVEL INLINE 3D ROSTER (Paste your .glb filename or link
+        // into glbUrl: '' whenever you want to swap in a custom model)
+        // ============================================================
+        const SNAIL_ROSTER = [
+            { level: 1,  name: 'Crimson Vanguard',  color: 0xb83227, accent: 0xffd700, style: 'armor',     glbUrl: '' },
+            { level: 2,  name: 'Denim Drifter',     color: 0x3b6998, accent: 0x93c5fd, style: 'galaxy',    glbUrl: '' },
+            { level: 3,  name: 'Knit Emerald',      color: 0x3e8e41, accent: 0x86efac, style: 'halo',      glbUrl: '' },
+            { level: 4,  name: 'Royal Amethyst',    color: 0x7e3af2, accent: 0xe9d5ff, style: 'crown',     glbUrl: '' },
+            { level: 5,  name: 'Solar Gold',        color: 0xeab308, accent: 0xfffbeb, style: 'spiked',    glbUrl: '' },
+            { level: 6,  name: 'Chrome Sentinel',   color: 0xcbd5e1, accent: 0x38bdf8, style: 'armor',     glbUrl: '' },
+            { level: 7,  name: 'Alloy Scout',       color: 0x94a3b8, accent: 0x00ffcc, style: 'galaxy',    glbUrl: '' },
+            { level: 8,  name: 'Zebra Cipher',      color: 0xe2e8f0, accent: 0x111827, style: 'halo',      glbUrl: '' },
+            { level: 9,  name: 'Prisoner Stripe',   color: 0xf8fafc, accent: 0x0f172a, style: 'crown',     glbUrl: '' },
+            { level: 10, name: 'Neon Wireframe',    color: 0x00f2ff, accent: 0xff007f, style: 'wireframe', glbUrl: '' },
+
+            { level: 11, name: 'Rust Marauder',     color: 0x9a3412, accent: 0xfb923c, style: 'spiked',    glbUrl: '' },
+            { level: 12, name: 'Cap & Fleece',      color: 0x2563eb, accent: 0xbfdbfe, style: 'galaxy',    glbUrl: '' },
+            { level: 13, name: 'Denim Jacket',      color: 0x16a34a, accent: 0x4ade80, style: 'armor',     glbUrl: '' },
+            { level: 14, name: 'Velvet Regent',     color: 0x6b21a8, accent: 0xfacc15, style: 'crown',     glbUrl: '' },
+            { level: 15, name: 'Gilded Shell',      color: 0xfacc15, accent: 0xfef08a, style: 'halo',      glbUrl: '' },
+            { level: 16, name: 'Titanium Knight',   color: 0xd1d5db, accent: 0x60a5fa, style: 'armor',     glbUrl: '' },
+            { level: 17, name: 'Plate Walker',      color: 0x64748b, accent: 0xe2e8f0, style: 'spiked',    glbUrl: '' },
+            { level: 18, name: 'Checkered Courier', color: 0xf4f4f5, accent: 0x000000, style: 'galaxy',    glbUrl: '' },
+            { level: 19, name: 'Prism Runner',      color: 0x38bdf8, accent: 0xf472b6, style: 'wireframe', glbUrl: '' },
+            { level: 20, name: 'Brocade Noble',     color: 0x991b1b, accent: 0xfde047, style: 'crown',     glbUrl: '' },
+
+            { level: 21, name: 'Indigo Stitch',     color: 0x1d4ed8, accent: 0x818cf8, style: 'galaxy',    glbUrl: '' },
+            { level: 22, name: 'Moss Cardigan',     color: 0x15803d, accent: 0xa3e635, style: 'halo',      glbUrl: '' },
+            { level: 23, name: 'Plush Sovereign',   color: 0x581c87, accent: 0xd8b4fe, style: 'crown',     glbUrl: '' },
+            { level: 24, name: 'Filigree Gold',     color: 0xd97706, accent: 0xfde68a, style: 'armor',     glbUrl: '' },
+            { level: 25, name: 'Engraved Silver',   color: 0x9ca3af, accent: 0x00f2ff, style: 'spiked',    glbUrl: '' },
+            { level: 26, name: 'Harlequin Tile',    color: 0xe5e7eb, accent: 0xec4899, style: 'galaxy',    glbUrl: '' },
+            { level: 27, name: 'Magenta Flux',      color: 0xec4899, accent: 0x00ffcc, style: 'wireframe', glbUrl: '' },
+            { level: 28, name: 'Umber Relic',       color: 0x78350f, accent: 0xd97706, style: 'armor',     glbUrl: '' },
+            { level: 29, name: 'Iridescent Scarab', color: 0x2dd4bf, accent: 0xa855f7, style: 'halo',      glbUrl: '' },
+            { level: 30, name: 'Verdigris Husk',    color: 0x4d7c0f, accent: 0x2dd4bf, style: 'spiked',    glbUrl: '' },
+
+            { level: 31, name: 'Slate Denim',       color: 0x334155, accent: 0x38bdf8, style: 'armor',     glbUrl: '' },
+            { level: 32, name: 'Scarlet Mantle',    color: 0xb91c1c, accent: 0xfca5a5, style: 'crown',     glbUrl: '' },
+            { level: 33, name: 'Cuff Voyager',      color: 0x2b6cb0, accent: 0x67e8f9, style: 'galaxy',    glbUrl: '' },
+            { level: 34, name: 'Scarf Weaver',      color: 0x2f855a, accent: 0x6ee7b7, style: 'halo',      glbUrl: '' },
+            { level: 35, name: 'Cape Archon',       color: 0x553c9a, accent: 0xf0abfc, style: 'crown',     glbUrl: '' },
+            { level: 36, name: 'Ruby Brigandine',   color: 0xc53030, accent: 0xfbbf24, style: 'spiked',    glbUrl: '' },
+            { level: 37, name: 'Scale Warden',      color: 0x4a5568, accent: 0x22d3ee, style: 'armor',     glbUrl: '' },
+            { level: 38, name: 'Tuxedo Snail',      color: 0x1f2937, accent: 0xf8fafc, style: 'galaxy',    glbUrl: '' },
+            { level: 39, name: 'Cyber Hoodie',      color: 0xa855f7, accent: 0x00f2ff, style: 'wireframe', glbUrl: '' },
+            { level: 40, name: 'LED Crystal Core',  color: 0x67e8f9, accent: 0xff007f, style: 'halo',      glbUrl: '' }
+        ].map(s => ({
+            ...s,
+            sector: s.level <= 10 ? '1-10' : s.level <= 20 ? '11-20' : s.level <= 30 ? '21-30' : '31-40'
+        }));
+
+        function resolveHomeUrl() {
+            const path = window.location.pathname || '/';
+            const dir = path.endsWith('/') ? path : path.substring(0, path.lastIndexOf('/') + 1);
+            return `${window.location.origin}${dir}index.html`;
+        }
+
+        function goHome() {
+            window.location.assign(resolveHomeUrl());
+        }
+
+        function getQueryLevel() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const cleared = parseInt(params.get('cleared') || params.get('level') || '0', 10);
+                if (!Number.isNaN(cleared) && cleared > 0) return Math.min(40, cleared);
+            } catch (_) {}
+            return 0;
+        }
+
+        let clearedLevel = Math.max(
+            1,
+            parseInt(localStorage.getItem(STORAGE_KEYS.cleared) || '1', 10) || 1,
+            getQueryLevel()
+        );
+        localStorage.setItem(STORAGE_KEYS.cleared, String(clearedLevel));
+
+        let equippedLevel = parseInt(localStorage.getItem(STORAGE_KEYS.equipped) || String(clearedLevel), 10) || 1;
+        equippedLevel = Math.max(1, Math.min(40, equippedLevel));
+
+        let previewAll = localStorage.getItem(STORAGE_KEYS.previewAll) === '1';
+        let activeFilter = 'all';
+        let selectedLevel = equippedLevel;
+
+        let scene, camera, renderer, previewGroup, activeModel;
+        const loader = new THREE.GLTFLoader();
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => { el.style.display = 'none'; }, 1800);
+        }
+
+        function isUnlocked(level) {
+            return previewAll || level <= clearedLevel;
+        }
+
+        function unlockAllPreview() {
+            previewAll = true;
+            localStorage.setItem(STORAGE_KEYS.previewAll, '1');
+            renderGrid();
+            selectSnail(selectedLevel);
+            showToast('Preview mode unlocked for all 40 snails!');
+        }
+
+        function resetProgress() {
+            previewAll = false;
+            clearedLevel = 1;
+            equippedLevel = 1;
+            localStorage.removeItem(STORAGE_KEYS.previewAll);
+            localStorage.setItem(STORAGE_KEYS.cleared, '1');
+            localStorage.setItem(STORAGE_KEYS.equipped, '1');
+            renderGrid();
+            selectSnail(1);
+            showToast('Reset nursery progress to Level 1.');
+        }
+
+        function equipSelectedSnail() {
+            if (!isUnlocked(selectedLevel)) {
+                showToast(`Clear Level ${selectedLevel} first to unlock this snail.`);
+                return;
+            }
+            equippedLevel = selectedLevel;
+            localStorage.setItem(STORAGE_KEYS.equipped, String(equippedLevel));
+            updateMeta();
+            renderGrid();
+            showToast(`Equipped Level ${equippedLevel} snail for your maze runs!`);
+        }
+
+        function updateMeta() {
+            document.getElementById('meta-cleared').textContent = `Lvl ${clearedLevel}`;
+            document.getElementById('meta-equipped').textContent = `Lvl ${equippedLevel}`;
+            const unlockedCount = SNAIL_ROSTER.filter(s => isUnlocked(s.level)).length;
+            document.getElementById('unlock-summary').textContent = `${unlockedCount} / 40 Unlocked`;
+        }
+
+        function buildInline3DSnail(item) {
+            const g = new THREE.Group();
+            const isWire = item.style === 'wireframe';
+
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: item.color,
+                roughness: isWire ? 0.2 : 0.38,
+                metalness: item.style === 'armor' || item.style === 'spiked' ? 0.65 : 0.25,
+                wireframe: isWire
+            });
+
+            const shellMat = new THREE.MeshStandardMaterial({
+                color: item.style === 'galaxy' ? 0x16224a : item.color,
+                emissive: item.accent,
+                emissiveIntensity: isWire ? 0.55 : 0.24,
+                roughness: 0.18,
+                metalness: 0.6,
+                wireframe: isWire
+            });
+
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.88, 20, 14), bodyMat);
+            body.scale.set(1.45, 0.62, 0.82);
+            body.position.set(-0.35, -0.35, 0);
+            g.add(body);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 14), bodyMat);
+            head.position.set(-1.15, -0.05, 0);
+            g.add(head);
+
+            [-0.22, 0.22].forEach(zOff => {
+                const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.55, 8), bodyMat);
+                stalk.position.set(-1.28, 0.48, zOff);
+                stalk.rotation.z = 0.28;
+                g.add(stalk);
+
+                const tip = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.09, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: item.accent })
+                );
+                tip.position.set(-1.37, 0.75, zOff);
+                g.add(tip);
+            });
+
+            const shell = new THREE.Mesh(new THREE.SphereGeometry(1.08, 24, 20), shellMat);
+            shell.position.set(0.35, 0.35, 0);
+            g.add(shell);
+
+            if (item.style === 'halo' || item.style === 'wireframe' || item.style === 'galaxy') {
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.22, 0.06, 10, 32),
+                    new THREE.MeshBasicMaterial({ color: item.accent })
+                );
+                ring.position.set(0.35, 0.35, 0);
+                ring.rotation.x = Math.PI / 2.2;
+                g.add(ring);
+            }
+            if (item.style === 'armor' || item.style === 'spiked') {
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i / 6) * Math.PI * 1.4 - 0.5;
+                    const spike = new THREE.Mesh(
+                        new THREE.ConeGeometry(0.16, item.style === 'spiked' ? 0.55 : 0.28, 8),
+                        new THREE.MeshStandardMaterial({ color: item.accent, metalness: 0.75, roughness: 0.2 })
+                    );
+                    spike.position.set(0.35 + Math.cos(ang) * 1.05, 0.35 + Math.sin(ang) * 1.05, 0);
+                    spike.rotation.z = ang - Math.PI / 2;
+                    g.add(spike);
+                }
+            }
+            if (item.style === 'crown') {
+                const crown = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.36, 0.07, 8, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xffd700 })
+                );
+                crown.position.set(-1.12, 0.52, 0);
+                crown.rotation.x = Math.PI / 2;
+                g.add(crown);
+            }
+
+            return g;
+        }
+
+        function selectSnail(level) {
+            selectedLevel = level;
+            const item = SNAIL_ROSTER[level - 1];
+            const unlocked = isUnlocked(level);
+            const lockOverlay = document.getElementById('lock-overlay');
+            const equipBtn = document.getElementById('equip-btn');
+
+            document.querySelectorAll('.snail-tile').forEach(el => {
+                el.classList.toggle('selected', Number(el.dataset.level) === level);
+            });
+
+            if (activeModel) {
+                previewGroup.remove(activeModel);
+                activeModel = null;
+            }
+
+            if (!unlocked) {
+                lockOverlay.classList.add('visible');
+                document.getElementById('lock-title').textContent = `Level ${item.level} Locked`;
+                document.getElementById('lock-desc').textContent =
+                    `Clear Level ${item.level} in the maze to break the seal and reveal this 3D snail reward!`;
+                document.getElementById('viewer-badge').textContent = `Level ${item.level} • 🔒 Mystery Snail`;
+                document.getElementById('selected-title').textContent = '??? Locked Variant';
+                document.getElementById('selected-slot').textContent = `Complete Level ${item.level} to unlock and reveal`;
+                document.getElementById('meta-model-status').textContent = 'Locked';
+                equipBtn.disabled = true;
+                return;
+            }
+
+            lockOverlay.classList.remove('visible');
+            equipBtn.disabled = false;
+
+            document.getElementById('viewer-badge').textContent = `Level ${item.level} • ${item.name}`;
+            document.getElementById('selected-title').textContent = item.name;
+            document.getElementById('selected-slot').textContent = item.glbUrl
+                ? `Custom .glb linked: ${item.glbUrl}`
+                : `Style: ${item.style.toUpperCase()} • GLB Slot: Open (Using Inline 3D)`;
+
+            activeModel = buildInline3DSnail(item);
+            previewGroup.add(activeModel);
+            document.getElementById('meta-model-status').textContent = 'Inline 3D';
+
+            if (item.glbUrl) {
+                loader.load(
+                    item.glbUrl,
+                    (gltf) => {
+                        if (selectedLevel !== level || !isUnlocked(level)) return;
+                        if (activeModel) previewGroup.remove(activeModel);
+                        const model = gltf.scene;
+                        const box = new THREE.Box3().setFromObject(model);
+                        const size = box.getSize(new THREE.Vector3());
+                        const scale = 2.6 / (Math.max(size.x, size.y, size.z) || 1);
+                        model.scale.setScalar(scale);
+                        model.position.sub(box.getCenter(new THREE.Vector3()).multiplyScalar(scale));
+                        activeModel = model;
+                        previewGroup.add(activeModel);
+                        document.getElementById('meta-model-status').textContent = 'Custom .GLB';
+                    },
+                    undefined,
+                    () => {
+                        if (selectedLevel === level) {
+                            document.getElementById('meta-model-status').textContent = 'Inline 3D';
+                        }
+                    }
+                );
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('snail-grid');
+            grid.innerHTML = '';
+            const items = SNAIL_ROSTER.filter(s => activeFilter === 'all' || s.sector === activeFilter);
+
+            items.forEach(item => {
+                const unlocked = isUnlocked(item.level);
+                const btn = document.createElement('button');
+                btn.className = `snail-tile ${unlocked ? '' : 'locked'} ${item.level === selectedLevel ? 'selected' : ''}`;
+                btn.dataset.level = String(item.level);
+                if (unlocked) {
+                    btn.innerHTML = `
+                        <div class="swatch-row">
+                            <span class="swatch" style="background:#${item.color.toString(16).padStart(6, '0')}"></span>
+                            <span class="lvl-tag">LVL ${item.level}</span>
+                        </div>
+                        <div class="snail-name">${item.name}</div>
+                        <div class="snail-style">${item.style.toUpperCase()} • ${item.glbUrl ? 'GLB' : 'INLINE 3D'}</div>
+                        <span class="status-pill pill-unlocked">
+                            ${item.level === equippedLevel ? 'EQUIPPED' : 'UNLOCKED'}
+                        </span>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <div class="swatch-row">
+                            <span class="swatch swatch-locked">🔒</span>
+                            <span class="lvl-tag">LVL ${item.level}</span>
+                        </div>
+                        <div class="snail-name">??? Mystery Snail</div>
+                        <div class="snail-style">SEALED REWARD</div>
+                        <span class="status-pill pill-locked">LOCKED</span>
+                    `;
+                }
+                btn.addEventListener('click', () => selectSnail(item.level));
+                grid.appendChild(btn);
+            });
+        }
+
+        function initViewer() {
+            const canvas = document.getElementById('viewer-canvas');
+            const wrap = document.getElementById('viewer-wrap');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / Math.max(1, wrap.clientHeight), 0.1, 100);
+            camera.position.set(0, 1.1, 4.9);
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+            const keyLight = new THREE.DirectionalLight(0x00f2ff, 1.2);
+            keyLight.position.set(3, 5, 4);
+            scene.add(keyLight);
+            const rimLight = new THREE.DirectionalLight(0xff007f, 0.85);
+            rimLight.position.set(-4, 2, -3);
+            scene.add(rimLight);
+
+            previewGroup = new THREE.Group();
+            scene.add(previewGroup);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
+                camera.updateProjectionMatrix();
+                renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            });
+
+            (function loop() {
+                requestAnimationFrame(loop);
+                if (previewGroup) previewGroup.rotation.y += 0.012;
+                renderer.render(scene, camera);
+            })();
+        }
+
+        document.getElementById('sector-tabs').addEventListener('click', (e) => {
+            const tab = e.target.closest('.tab');
+            if (!tab) return;
+            activeFilter = tab.dataset.range;
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+            renderGrid();
+        });
+
+        initViewer();
+        updateMeta();
+        renderGrid();
+        selectSnail(selectedLevel);
+    </script>
+</body>
+</html>
