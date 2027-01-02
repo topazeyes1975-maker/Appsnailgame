@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Stellapods - Cosmic Snail Rescue</title>
+    <style>
+        :root {
+            --bg: #050512;
+            --panel: rgba(14, 16, 34, 0.94);
+            --cyan: #00f2ff;
+            --mint: #00ffcc;
+            --magenta: #ff007f;
+            --violet: #b86bff;
+            --gold: #ffd700;
+            --text: #e8f7ff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #140d33 0%, var(--bg) 68%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .hidden { display: none !important; }
+        .shell {
+            width: 100%;
+            max-width: 520px;
+            background: var(--panel);
+            border: 1px solid rgba(0, 242, 255, 0.35);
+            border-radius: 16px;
+            padding: 24px 20px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+        }
+        .brand {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .brand h1 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: 1px;
+            color: var(--mint);
+        }
+        .brand p {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #b7c8e6;
+        }
+        .story-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(184, 107, 255, 0.35);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #d6e4fa;
+            margin-bottom: 18px;
+        }
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #9db2d4;
+            margin-bottom: 5px;
+        }
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(0, 242, 255, 0.35);
+            background: #070a1d;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        .field input:focus {
+            border-color: var(--mint);
+            box-shadow: 0 0 0 2px rgba(0, 255, 204, 0.18);
+        }
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--cyan);
+            background: rgba(0, 242, 255, 0.14);
+            color: var(--cyan);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .btn:hover { background: rgba(0, 242, 255, 0.28); }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.28), rgba(0, 242, 255, 0.28));
+            border-color: var(--mint);
+            color: #fff;
+        }
+        .btn-nursery {
+            background: linear-gradient(135deg, rgba(184, 107, 255, 0.34), rgba(255, 0, 127, 0.34));
+            border-color: #ff5ca8;
+            color: #fff;
+        }
+        .btn-guest {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.28);
+            color: #dbeafe;
+        }
+        .status {
+            margin-top: 10px;
+            min-height: 18px;
+            font-size: 12px;
+            color: var(--gold);
+            text-align: center;
+        }
+        .ranger-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(0, 255, 204, 0.08);
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+        }
+        .ranger-badge strong {
+            color: var(--mint);
+            font-size: 14px;
+        }
+        .ranger-badge small {
+            display: block;
+            color: #9db2d4;
+            font-size: 11px;
+        }
+        .progress-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .stat-box .k { font-size: 11px; color: #9db2d4; }
+        .stat-box .v { font-size: 18px; font-weight: 800; color: var(--cyan); margin-top: 2px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- CHECK-IN / SIGN-IN SCREEN (No bypass button, no pre-filled emails) -->
+    <main class="shell" id="intro-section">
+        <div class="brand">
+            <h1>STELLAPODS</h1>
+            <p>Cosmic Snail Rescue • Ranger Check-In</p>
+        </div>
+
+        <div class="story-box">
+            Rescue trapped baby snails across 40 cosmic maze levels. Each cleared level breaks a vault seal in the Nursery and reveals a new 3D snail reward.
+        </div>
+
+        <form id="auth-form" autocomplete="off" onsubmit="return handleSignIn(event);">
+            <div class="field">
+                <label for="player-name-input">Ranger Display Name (optional, never your email)</label>
+                <input id="player-name-input" type="text" placeholder="Enter a callsign" autocomplete="off" autocapitalize="words">
+            </div>
+            <div class="field">
+                <label for="player-email-input">Email</label>
+                <input id="player-email-input" type="email" placeholder="you@example.com" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="player-password-input">Password</label>
+                <input id="player-password-input" type="password" placeholder="••••••••" autocomplete="new-password">
+            </div>
+
+            <div class="btn-stack">
+                <button class="btn btn-primary" type="submit">SIGN IN &amp; ENTER BASE</button>
+                <button class="btn" type="button" onclick="handleSignUp()">CREATE ACCOUNT</button>
+                <button class="btn btn-guest" type="button" onclick="playAsGuest()">PLAY AS GUEST</button>
+            </div>
+        </form>
+
+        <div class="status" id="auth-status"></div>
+    </main>
+
+    <!-- MAIN BASE (Only shown after Sign-In or explicit Play as Guest) -->
+    <section class="shell hidden" id="main-menu">
+        <div class="brand">
+            <h1>MAIN BASE</h1>
+            <p>Choose your next mission or visit your unlocked babies.</p>
+        </div>
+
+        <div class="ranger-badge">
+            <div>
+                <strong id="ranger-display-name">Guest Ranger</strong>
+                <small id="ranger-mode-label">Guest Mode (local progress)</small>
+            </div>
+            <button class="btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="signOutRanger()">SIGN OUT</button>
+        </div>
+
+        <div class="progress-row">
+            <div class="stat-box">
+                <div class="k">HIGHEST CLEARED</div>
+                <div class="v" id="stat-cleared">Lvl 1</div>
+            </div>
+            <div class="stat-box">
+                <div class="k">EQUIPPED SNAIL</div>
+                <div class="v" id="stat-equipped">Lvl 1</div>
+            </div>
+        </div>
+
+        <div class="btn-stack">
+            <button class="btn btn-primary" onclick="startGame()">START / CONTINUE LEVEL</button>
+            <button class="btn btn-nursery" onclick="goToHomeBase()">OPEN COSMIC NURSERY</button>
+        </div>
+
+        <div class="status" id="base-status"></div>
+    </section>
+
+    <script>
+        // ============================================================
+        // OPTIONAL SUPABASE CONFIG
+        // Paste your Supabase Project URL & anon key below if you are
+        // using cloud accounts. Leave blank for local/guest-only mode.
+        // Note: Always keep RLS enabled on your tables so users can
+        // ONLY read/write rows where auth.uid() = user_id.
+        // ============================================================
+        const SUPABASE_URL = '';
+        const SUPABASE_ANON_KEY = '';
+
+        const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        const SESSION_KEYS = {
+            name: 'stellapods_player_name',
+            mode: 'stellapods_auth_mode',
+            cleared: 'stellapods_cleared_level',
+            equipped: 'stellapods_equipped_snail_lvl'
+        };
+
+        // Never store or pre-fill player email in localStorage
+        localStorage.removeItem('stellapods_player_email');
+
+        function setAuthStatus(msg) {
+            document.getElementById('auth-status').textContent = msg || '';
+        }
+
+        function setBaseStatus(msg) {
+            document.getElementById('base-status').textContent = msg || '';
+        }
+
+        function clearAuthInputs() {
+            const nameEl = document.getElementById('player-name-input');
+            const emailEl = document.getElementById('player-email-input');
+            const passEl = document.getElementById('player-password-input');
+            if (nameEl) nameEl.value = '';
+            if (emailEl) emailEl.value = '';
+            if (passEl) passEl.value = '';
+        }
+
+        function refreshRangerBadge() {
+            const mode = localStorage.getItem(SESSION_KEYS.mode) || 'guest';
+            const savedName = (localStorage.getItem(SESSION_KEYS.name) || '').trim();
+            const displayName = mode === 'supabase'
+                ? (savedName || 'Ranger')
+                : (savedName || 'Guest Ranger');
+
+            document.getElementById('ranger-display-name').textContent = displayName;
+            document.getElementById('ranger-mode-label').textContent =
+                mode === 'supabase' ? 'Signed In (Cloud Account)' : 'Guest Mode (Device Only)';
+
+            const cleared = Math.max(1, parseInt(localStorage.getItem(SESSION_KEYS.cleared) || '1', 10) || 1);
+            const equipped = Math.max(1, Math.min(cleared, parseInt(localStorage.getItem(SESSION_KEYS.equipped) || '1', 10) || 1));
+            document.getElementById('stat-cleared').textContent = `Lvl ${cleared}`;
+            document.getElementById('stat-equipped').textContent = `Lvl ${equipped}`;
+        }
+
+        function enterMainBase() {
+            clearAuthInputs();
+            refreshRangerBadge();
+            document.getElementById('intro-section').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+
+        function playAsGuest() {
+            const callsign = document.getElementById('player-name-input').value.trim();
+            localStorage.setItem(SESSION_KEYS.mode, 'guest');
+            localStorage.setItem(SESSION_KEYS.name, callsign || 'Guest Ranger');
+            localStorage.removeItem('stellapods_player_email');
+            setAuthStatus('');
+            enterMainBase();
+        }
+
+        async function handleSignIn(event) {
+            if (event) event.preventDefault();
+            const callsign = document.getElementById('player-name-input').value.trim();
+            const email = document.getElementById('player-email-input').value.trim();
+            const password = document.getElementById('player-password-input').value;
+
+            if (!supabaseClient) {
+                setAuthStatus('Cloud sign-in is not configured yet. Use Play as Guest.');
+                return false;
+            }
+            if (!email || !password) {
+                setAuthStatus('Enter your email and password, or tap Play as Guest.');
+                return false;
+            }
+
+            setAuthStatus('Signing in...');
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error || !data || !data.user) {
+                setAuthStatus((error && error.message) || 'Could not sign in.');
+                return false;
+            }
+
+            const metaName = (data.user.user_metadata && data.user.user_metadata.display_name) || '';
+            localStorage.setItem(SESSION_KEYS.mode, 'supabase');
+            localStorage.setItem(SESSION_KEYS.name, callsign || metaName || 'Ranger');
+            localStorage.removeItem('stellapods_player_email');
+            setAuthStatus('');
+            enterMainBase();
+            return false;
+        }
+
+        async function handleSignUp() {
+            const callsign = document.getElementById('player-name-input').value.trim();
+            const email = document.getElementById('player-email-input').value.trim();
+            const password = document.getElementById('player-password-input').value;
+
+            if (!supabaseClient) {
+                setAuthStatus('Cloud accounts are not configured yet. Use Play as Guest.');
+                return;
+            }
+            if (!email || !password) {
+                setAuthStatus('Enter an email and password to create an account.');
+                return;
+            }
+
+            setAuthStatus('Creating account...');
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { display_name: callsign || 'Ranger' }
+                }
+            });
+
+            if (error) {
+                setAuthStatus(error.message || 'Could not create account.');
+                return;
+            }
+
+            clearAuthInputs();
+            if (data && data.session && data.user) {
+                localStorage.setItem(SESSION_KEYS.mode, 'supabase');
+                localStorage.setItem(SESSION_KEYS.name, callsign || 'Ranger');
+                localStorage.removeItem('stellapods_player_email');
+                setAuthStatus('');
+                enterMainBase();
+            } else {
+                setAuthStatus('Account created! Check your email to confirm, then sign in.');
+            }
+        }
+
+        async function signOutRanger() {
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            localStorage.removeItem(SESSION_KEYS.name);
+            localStorage.removeItem('stellapods_player_email');
+            localStorage.removeItem(SESSION_KEYS.mode);
+            clearAuthInputs();
+            refreshRangerBadge();
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('intro-section').classList.remove('hidden');
+            setAuthStatus('Signed out.');
+        }
+
+        function goToHomeBase() {
+            window.location.assign('./nursery-v4.html');
+        }
+
+        function startGame() {
+            const cleared = Math.max(1, parseInt(localStorage.getItem(SESSION_KEYS.cleared) || '1', 10) || 1);
+            setBaseStatus(`Ready on Level ${cleared}. Point startGame() to your maze file when uploaded.`);
+        }
+
+        (async function bootSession() {
+            localStorage.removeItem('stellapods_player_email');
+            clearAuthInputs();
+
+            if (supabaseClient) {
+                const { data } = await supabaseClient.auth.getSession();
+                if (data && data.session && data.session.user) {
+                    const metaName = (data.session.user.user_metadata && data.session.user.user_metadata.display_name) || '';
+                    if (!localStorage.getItem(SESSION_KEYS.name) && metaName) {
+                        localStorage.setItem(SESSION_KEYS.name, metaName);
+                    }
+                    localStorage.setItem(SESSION_KEYS.mode, 'supabase');
+                    enterMainBase();
+                    return;
+                }
+            }
+
+            refreshRangerBadge();
+        })();
+    </script>
+</body>
+</html>
